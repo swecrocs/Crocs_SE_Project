@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RegistrationComponent } from './registration.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AccountService } from '../account.service';
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 
@@ -13,6 +13,7 @@ describe('RegistrationComponent', () => {
     let fixture: ComponentFixture<RegistrationComponent>;
     let accountService: AccountService;
     let snackBar: MatSnackBar;
+    let authDialog: AuthDialogService;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -31,6 +32,8 @@ describe('RegistrationComponent', () => {
         component = fixture.componentInstance;
         accountService = TestBed.inject(AccountService);
         snackBar = TestBed.inject(MatSnackBar);
+        authDialog = TestBed.inject(AuthDialogService);
+        vi.spyOn(authDialog, 'switchTo').mockReturnValue(undefined);
     });
 
     class MockAccountService {
@@ -62,14 +65,15 @@ describe('RegistrationComponent', () => {
         component.getFormValue();
 
         expect(accountService.register).toHaveBeenCalledWith({ email: 'test@email.com', password: 'test01234' });
-        expect(snackBar.open).toHaveBeenCalledWith('Successfully register', 'close', expect.objectContaining({
+        expect(snackBar.open).toHaveBeenCalledWith('Account created. You can log in now.', 'close', expect.objectContaining({
             duration: 5000
         }));
+        expect(authDialog.email()).toBe('test@email.com');
+        expect(authDialog.switchTo).toHaveBeenCalledWith('login');
     });
 
-    // show popup error message when passwords do not match
     it('should show error when passwords do not match', () => {
-        vi.spyOn(snackBar, 'open').mockReturnValue(undefined!);
+        vi.spyOn(accountService, 'register');
 
         component.form.setValue({
             email: 'test@email.com',
@@ -79,9 +83,17 @@ describe('RegistrationComponent', () => {
 
         component.getFormValue();
 
-        expect(snackBar.open).toHaveBeenCalledWith('Passwords do not match', 'close', expect.objectContaining({
-            duration: 5000
-        }));
+        expect(component.errorMessage()).toBe('Passwords do not match');
+        expect(accountService.register).not.toHaveBeenCalled();
+    });
+
+    it('should not submit an incomplete form', () => {
+        vi.spyOn(accountService, 'register');
+
+        component.getFormValue();
+
+        expect(accountService.register).not.toHaveBeenCalled();
+        expect(component.form.controls.email.touched).toBe(true);
     });
 
     it('should return true when passwords match', () => {
@@ -94,10 +106,8 @@ describe('RegistrationComponent', () => {
         expect(result).toBe(false);
     });
 
-    // show popup error message when registration fails
     it('should show error message when registration fails', () => {
-        vi.spyOn(accountService, 'register').mockReturnValue(throwError({ message: 'Error occurred' }));
-        vi.spyOn(snackBar, 'open').mockReturnValue(undefined!);
+        vi.spyOn(accountService, 'register').mockReturnValue(throwError(() => ({ message: 'Error occurred' })));
 
         component.form.setValue({
             email: 'test@email.com',
@@ -107,18 +117,12 @@ describe('RegistrationComponent', () => {
 
         component.getFormValue();
 
-        expect(snackBar.open).toHaveBeenCalledWith('Failed to register:Error occurred', 'close', expect.objectContaining({
-            duration: 5000
-        }));
+        expect(component.errorMessage()).toBe("Couldn't create your account: Error occurred");
     });
 
-    // check if the login button can navigate to login page correctly
-    it('should navigate to login page when onLogin is called', () => {
-        const router = TestBed.inject(Router);
-        vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
+    it('should switch to the login form when onLogin is called', () => {
         component.onLogin();
 
-        expect(router.navigate).toHaveBeenCalledWith(['/login']);
+        expect(authDialog.switchTo).toHaveBeenCalledWith('login');
     });
 });

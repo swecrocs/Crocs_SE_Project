@@ -1,6 +1,7 @@
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { InvitationsModalComponent } from '../invitations-modal/invitations-modal.component';
 
 @Component({
@@ -18,7 +19,10 @@ export class HeaderComponent {
   // controls whether the invitations modal is shown
   showInvitationsModal = signal(false);
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authDialog: AuthDialogService
+  ) {}
 
   isLoggedIn(): boolean {
     return !!sessionStorage.getItem('token');
@@ -29,11 +33,11 @@ export class HeaderComponent {
   }
 
   goToLogin() {
-    this.router.navigate(['/login']);
+    this.authDialog.open('login');
   }
 
   goToSignup() {
-    this.router.navigate(['/registration']);
+    this.authDialog.open('signup');
   }
 
   goToProfile() {
@@ -42,7 +46,7 @@ export class HeaderComponent {
 
   goToProjects() {
     if (!this.isLoggedIn()) {
-      this.router.navigate(['/login']);
+      this.authDialog.open('login', '/projects');
     } else {
       this.router.navigate(['/projects']);
     }
@@ -51,7 +55,7 @@ export class HeaderComponent {
   // called when “Invitations” is clicked in the nav
   goToInvitations() {
     if (!this.isLoggedIn()) {
-      this.router.navigate(['/login']);
+      this.authDialog.open('login');
     } else {
       this.showInvitationsModal.set(true);
     }

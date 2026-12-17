@@ -1,6 +1,7 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { HeaderComponent } from '../header/header.component';
 
 @Component({
@@ -12,31 +13,14 @@ import { HeaderComponent } from '../header/header.component';
   imports: [HeaderComponent],
 })
 export class HomeComponent {
-  isLoggedIn = signal<boolean>(!!localStorage.getItem('token'));
-  dropdownOpen = signal<boolean>(false);
+  private router = inject(Router);
+  private authDialog = inject(AuthDialogService);
 
-  constructor(private router: Router) {}
-
-  goToLogin() {
-    this.router.navigate(['/login']);
-  }
-
-  goToSignup() {
-    this.router.navigate(['/registration']);
-  }
-
-  goToProfile() {
-    this.router.navigate(['/profile']);
-  }
-
-  logout() {
-    sessionStorage.removeItem('token');
-    this.isLoggedIn.set(false);
-    this.dropdownOpen.set(false);
-    this.router.navigate(['/']);
-  }
-
-  toggleDropdown() {
-    this.dropdownOpen.set(!this.dropdownOpen());
+  getStarted() {
+    if (sessionStorage.getItem('token')) {
+      this.router.navigate(['/projects']);
+    } else {
+      this.authDialog.open('signup', '/projects');
+    }
   }
 }

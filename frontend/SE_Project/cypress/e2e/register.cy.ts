@@ -1,12 +1,12 @@
-describe('Registeration to login navigation', () => {
-  it('should nigivate to /login when click Login button', () => {
-    // visit registration page
+describe('Sign-up to login navigation', () => {
+  it('should switch to login when the login button is clicked', () => {
+    // the old address opens the sign-up pop-up
     cy.visit('/registration');
+    cy.contains('Join The Grid');
 
-    // click login button
-    cy.get('[data-test="login-button"]').click(); 
+    cy.get('[data-test="login-button"]').click();
 
-    // check if the url change to /login
-    cy.url().should('include', '/login'); 
-  })
-})
+    cy.url().should('include', 'auth=login');
+    cy.contains('Welcome back');
+  });
+});

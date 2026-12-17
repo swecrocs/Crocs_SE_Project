@@ -1,0 +1,87 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+
+import { AuthDialogComponent } from './auth-dialog.component';
+
+export type AuthView = 'login' | 'signup';
+
+// Shows login and sign-up as a pop-up over the current page. The URL's `auth` parameter
+// decides whether it is open, so the Back button closes it and it can be linked to.
+@Injectable({ providedIn: 'root' })
+export class AuthDialogService {
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private dialogRef: MatDialogRef<AuthDialogComponent> | null = null;
+  private returnUrl: string | null = null;
+
+  readonly view = signal<AuthView>('login');
+  // carries the address from sign-up over to the login form
+  readonly email = signal('');
+
+  constructor() {
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.syncWithUrl());
+  }
+
+  // returnUrl: page to go to after logging in, when the user was on the way to one
+  open(view: AuthView, returnUrl: string | null = null) {
+    this.returnUrl = returnUrl;
+    this.setUrl(view);
+  }
+
+  switchTo(view: AuthView) {
+    this.setUrl(view, true);
+  }
+
+  finishLogin() {
+    const returnUrl = this.returnUrl;
+    this.returnUrl = null;
+    this.email.set('');
+    if (returnUrl) {
+      this.router.navigateByUrl(returnUrl, { replaceUrl: true });
+    } else {
+      this.setUrl(null, true);
+    }
+  }
+
+  private setUrl(auth: AuthView | null, replaceUrl = false) {
+    this.router.navigate([], {
+      queryParams: { auth },
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
+  }
+
+  private syncWithUrl() {
+    const auth = this.router.parseUrl(this.router.url).queryParams['auth'];
+    if (auth !== 'login' && auth !== 'signup') {
+      this.dialogRef?.close();
+      return;
+    }
+
+    this.view.set(auth);
+    if (this.dialogRef) return;
+
+    const ref = this.dialog.open(AuthDialogComponent, {
+      panelClass: 'auth-dialog-panel',
+      backdropClass: 'auth-dialog-backdrop',
+      ariaLabelledBy: 'auth-title',
+      autoFocus: 'input',
+      width: '440px',
+      maxWidth: '92vw',
+      enterAnimationDuration: '280ms',
+      exitAnimationDuration: '180ms',
+    });
+    this.dialogRef = ref;
+    ref.beforeClosed().subscribe(() => {
+      this.dialogRef = null;
+      // closed with Escape, the backdrop, or the close button
+      if (this.router.parseUrl(this.router.url).queryParams['auth']) {
+        this.setUrl(null, true);
+      }
+    });
+  }
+}

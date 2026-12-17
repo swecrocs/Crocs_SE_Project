@@ -1,0 +1,105 @@
+/* Shared by the login and sign-up forms */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-form__group label {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auth-form__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b9b2a4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 16px; /* smaller text makes iPhones zoom in on focus */
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-form__input:focus {
+  border-color: #1e293b;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.18);
+  outline: none;
+}
+
+.auth-form__password {
+  position: relative;
+}
+
+.auth-form__password .auth-form__input {
+  padding-right: 48px;
+}
+
+.auth-form__toggle {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #555d67;
+  cursor: pointer;
+}
+
+.auth-form__error {
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.auth-form__submit {
+  margin-top: 4px;
+  padding: 13px 24px;
+  border: none;
+  border-radius: 25px;
+  background-color: #1e293b;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auth-form__submit:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+.auth-form__submit:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.auth-form__switch {
+  color: #555d67;
+  font-size: 15px;
+  text-align: center;
+}
+
+.auth-form__switch button {
+  border: none;
+  background: none;
+  color: #1e293b;
+  font-size: inherit;
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(30, 41, 59, 0.45);
+  outline-offset: 2px;
+}

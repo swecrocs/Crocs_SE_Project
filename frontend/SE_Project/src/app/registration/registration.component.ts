@@ -1,89 +1,83 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import { Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AccountService } from '../account.service';
-import {MatSnackBar, MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
-
+import { AuthDialogService } from '../auth/auth-dialog.service';
 
 @Component({
   selector: 'app-registration',
   standalone: true,
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatIconModule],
   templateUrl: './registration.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./registration.component.css'],
+  styleUrls: ['../auth/auth-form.css'],
 })
-
 export class RegistrationComponent {
-    hide = signal(true);
-    private registerPrompt = inject(MatSnackBar);
-    verticalPosition: MatSnackBarVerticalPosition = 'top';
+  private snackBar = inject(MatSnackBar);
+  private accountService = inject(AccountService);
+  private authDialog = inject(AuthDialogService);
 
-    constructor(
-        private router: Router,
-        private accountService: AccountService
-    ){}
-    
-    form = new FormGroup({
-        email: new FormControl('', [Validators.required, Validators.email]),
-        password: new FormControl('', [Validators.required]),
-        confirmPwd: new FormControl('', [Validators.required])
-    })
+  hide = signal(true);
+  loading = signal(false);
+  errorMessage = signal<string | null>(null);
 
-    getFormValue () {
-        const value = this.form?.value;
-        this.handleRegister(value);
+  form = new FormGroup({
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required]),
+    confirmPwd: new FormControl('', [Validators.required]),
+  });
+
+  getFormValue() {
+    this.errorMessage.set(null);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
 
-    // new register
-    handleRegister (data: any) {
-        if (this.checkConfirmPwd(data)){
-            const newValue = { email: data?.email, password: data?.password };
-            this.accountService.register(newValue).subscribe({
-                next: (response) => {
-                    this.handlePromptOpen('Successfully register', 'close');
-                },
-                error: (err) => {
-                    const {message} = err;
-                    console.error('Failed to register:', err);
-                    this.handlePromptOpen(`Failed to register:${message}`, 'close');
-                }
-            });
-        } else {
-            this.handlePromptOpen('Passwords do not match', 'close');
-        }
+    const value = this.form.value;
+    if (!this.checkConfirmPwd(value)) {
+      this.errorMessage.set('Passwords do not match');
+      return;
     }
 
-    // check confirm password
-    checkConfirmPwd (data: any) {
-        const { password, confirmPwd } = data;
-        return password === confirmPwd; 
-    }
+    this.loading.set(true);
+    this.accountService
+      .register({ email: value.email, password: value.password })
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Account created. You can log in now.', 'close', {
+            verticalPosition: 'top',
+            duration: 5000,
+          });
+          this.authDialog.email.set(value.email ?? '');
+          this.authDialog.switchTo('login');
+        },
+        error: (err) => {
+          console.error('Failed to register:', err);
+          this.loading.set(false);
+          this.errorMessage.set(
+            err.status === 0
+              ? "Can't reach the server. Please try again."
+              : `Couldn't create your account: ${err.error?.error ?? err.message}`
+          );
+        },
+      });
+  }
 
-    // show feedback prompt
-    handlePromptOpen (message: string, action: string) {
-        this.registerPrompt.open(message, action, {
-            verticalPosition: this.verticalPosition,
-            duration: 5000
-        });
-    }
+  // check confirm password
+  checkConfirmPwd(data: any) {
+    const { password, confirmPwd } = data;
+    return password === confirmPwd;
+  }
 
-    isNotEmptyString (str: string) {
-        return str && str.length > 0;
-    }
+  onHide(event: MouseEvent) {
+    event.stopPropagation();
+    this.hide.set(!this.hide());
+  }
 
-    onHide (event: MouseEvent) {
-        event.stopPropagation();
-        this.hide.set(!this.hide());
-    }
-
-    onLogin () {
-        this.router.navigate(['/login']);
-    }
-
+  onLogin() {
+    this.authDialog.switchTo('login');
+  }
 }

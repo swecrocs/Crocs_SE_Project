@@ -46,3 +46,48 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+/* PAGE TRANSITIONS: the old page fades out, the new one fades in and rises slightly */
+::view-transition-old(root) {
+  animation: page-out 160ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 380ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* LOGIN AND SIGN-UP POP-UP */
+.auth-dialog-panel {
+  --mat-dialog-container-shape: 28px;
+  --mat-dialog-container-color: #ffffff;
+}
+
+.auth-dialog-panel .mat-mdc-dialog-surface {
+  overflow-x: hidden;
+}
+
+.auth-dialog-backdrop {
+  background: rgba(30, 41, 59, 0.55);
+  backdrop-filter: blur(3px);
+}

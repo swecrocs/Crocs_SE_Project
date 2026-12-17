@@ -1,4 +1,4 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   FormControl,
@@ -6,57 +6,57 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { AuthService } from '../services/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule
-],
+  imports: [ReactiveFormsModule, MatIconModule],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./login.component.css'],
+  styleUrls: ['../auth/auth-form.css'],
 })
 export class LoginComponent {
-  constructor(private router: Router, private authService: AuthService) {}
+  private authService = inject(AuthService);
+  private authDialog = inject(AuthDialogService);
 
   hide = signal(true);
+  loading = signal(false);
   errorMessage = signal<string | null>(null);
 
   form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email]),
+    email: new FormControl(this.authDialog.email(), [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required]),
   });
 
   getFormValue() {
-    if (this.form.valid) {
-      const { email, password } = this.form.value;
-      this.authService.login(email as string, password as string).subscribe({
-        next: (response) => {
-          sessionStorage.setItem('token', response.token);
-          sessionStorage.setItem('userId', String(response.user_id));
-
-          this.router.navigate(['/dashboard']);
-        },
-        error: (error: HttpErrorResponse) => {
-          console.error('Login failed:', error);
-          this.errorMessage.set('Invalid email or password');
-        },
-      });
-    } else {
-      this.errorMessage.set('Please enter a valid email and password.');
+    this.errorMessage.set(null);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+
+    const { email, password } = this.form.value;
+    this.loading.set(true);
+    this.authService.login(email as string, password as string).subscribe({
+      next: (response) => {
+        sessionStorage.setItem('token', response.token);
+        sessionStorage.setItem('userId', String(response.user_id));
+        this.authDialog.finishLogin();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Login failed:', error);
+        this.loading.set(false);
+        this.errorMessage.set(
+          error.status === 0
+            ? "Can't reach the server. Please try again."
+            : 'Invalid email or password'
+        );
+      },
+    });
   }
 
   onHide(event: MouseEvent) {
@@ -65,6 +65,6 @@ export class LoginComponent {
   }
 
   onRegister() {
-    this.router.navigate(['/registration']);
+    this.authDialog.switchTo('signup');
   }
 }
