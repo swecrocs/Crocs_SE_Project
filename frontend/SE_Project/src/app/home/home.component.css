@@ -31,7 +31,7 @@
   font-size: clamp(40px, 7vw, 90px);
   line-height: 1.15;
   font-weight: bold;
-  color: #ffffff;
+  color: #1e293b;
   margin-bottom: 20px;
 }
 
@@ -115,17 +115,16 @@
 }
 
 .how-it-works__cards {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 280px));
   justify-content: center;
-  gap: 40px;
-  flex-wrap: wrap;
+  gap: clamp(16px, 3vw, 40px);
 }
 
 .how-it-works__card {
   background: #f9f9f9;
-  padding: 30px;
+  padding: 30px clamp(16px, 2.5vw, 30px);
   border-radius: 20px;
-  width: 280px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   text-align: center;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -249,7 +248,7 @@
 .collaboration__container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 140px;
+  gap: clamp(40px, 8vw, 140px);
   align-items: start;
   max-width: 1200px;
   margin: 0 auto;
@@ -281,24 +280,26 @@
 }
 
 .collaboration__experts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  justify-content: end;
+  gap: clamp(16px, 3vw, 40px);
 }
 
 /* Each expert card */
 .expert-card {
   background: white;
   border-radius: 20px;
-  width: 220px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   color: black;
   padding: 15px;
 }
 
 .expert-card__img {
+  display: block;
   width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 10px;
 }
 
@@ -325,8 +326,21 @@
 }
 
 @media (max-width: 768px) {
+  .how-it-works__cards {
+    grid-template-columns: minmax(0, 340px);
+  }
+
+  .how-it-works__card {
+    padding: 30px;
+    margin-bottom: 0;
+  }
+
   .collaboration__container {
     grid-template-columns: 1fr;
+  }
+
+  .collaboration__experts {
+    justify-content: start;
   }
 }
 

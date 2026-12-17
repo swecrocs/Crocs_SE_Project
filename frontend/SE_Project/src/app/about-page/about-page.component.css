@@ -20,6 +20,11 @@
     margin-bottom: 0.5rem;
 }
 
+.hero h1,
+.hero p {
+    padding: 0 1.25rem;
+}
+
 .hero p {
     font-size: 1.2rem;
     color: #666;
@@ -31,16 +36,15 @@
     gap: 2rem;
     align-items: center;
     margin-bottom: 2rem;
-    padding: 2rem;
+    padding: 2rem clamp(1.25rem, 10vw, 10rem);
 }
 
 .mission .text {
-    flex: 1 1 50%;
-    padding-left: 8rem;
+    flex: 1 1 300px;
 }
 
 .mission .image {
-    flex: 1 1 40%;
+    flex: 1 1 240px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -59,7 +63,7 @@
 
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
     margin-top: 1.5rem;
 }
@@ -88,7 +92,7 @@
 
 .team-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 2rem;
     margin-top: 1.5rem;
 }
@@ -139,4 +143,14 @@
     font-weight: bold;
 }
 
-  
+@media (max-width: 768px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}

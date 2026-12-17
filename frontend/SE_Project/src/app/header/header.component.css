@@ -10,16 +10,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 50px;
+  padding: 10px 0;
   background-color: white;
   z-index: 10;
   flex-wrap: nowrap;
 }
 
+/* Equal side columns keep the menu centered, with a guaranteed gap around it */
 .header .container {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px 32px;
 }
 
 /* Logo */
@@ -94,21 +96,16 @@
   }
 }
 
-/* Phones: logo and buttons on the first row, menu on its own row below */
-@media (max-width: 640px) {
-  .header {
-    padding: 10px 0;
-  }
-
+/* Not enough room for one row: the menu moves below the logo and buttons */
+@media (max-width: 800px) {
   .header .container {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr auto;
     padding: 5px 0;
-    row-gap: 12px;
   }
 
   .header__nav {
-    order: 1;
-    flex-basis: 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 
@@ -120,7 +117,6 @@
 
 /* Navigation */
 .header__nav {
-  flex-grow: 1;
   text-align: center;
 }
 
@@ -146,7 +142,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  width: auto;
+  justify-self: end;
   background: #e1d9c9;
   padding: 3px;
   border-radius: 25px;
