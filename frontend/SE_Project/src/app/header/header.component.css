@@ -94,6 +94,24 @@
   }
 }
 
+/* Phones: logo and buttons on the first row, menu on its own row below */
+@media (max-width: 640px) {
+  .header {
+    padding: 10px 0;
+  }
+
+  .header .container {
+    flex-wrap: wrap;
+    padding: 5px 0;
+    row-gap: 12px;
+  }
+
+  .header__nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 .header__profile-dropdown .dropdown-menu.open {
   opacity: 1;
   transform: translateY(0);

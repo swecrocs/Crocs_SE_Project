@@ -9,7 +9,7 @@
 
 /* INTRO SECTION */
 .intro-how-wrapper {
-  overflow: visible;
+  overflow-x: clip; /* the large symbol may hang off the right edge */
 }
 
 .intro {
@@ -18,6 +18,7 @@
   background-color: #e1d9c9;
   border-top-left-radius: 40px;
   border-top-right-radius: 40px;
+  overflow: hidden; /* symbols may hang off the edges without widening the page */
 }
 
 .intro__content {
@@ -27,7 +28,8 @@
 }
 
 .intro__title {
-  font-size: 90px;
+  font-size: clamp(40px, 7vw, 90px);
+  line-height: 1.15;
   font-weight: bold;
   color: #ffffff;
   margin-bottom: 20px;
@@ -36,7 +38,8 @@
 .intro__description {
   font-size: 18px;
   color: black;
-  margin-bottom: 20px;
+  max-width: max(320px, 64vw); /* leaves room for the symbols on both sides */
+  margin: 0 auto 20px;
 }
 
 .intro__cta {
@@ -60,45 +63,48 @@
   z-index: 1;
 }
 
-.intro__background img {
-  position: absolute;
-  opacity: 1;
-}
-
+/* Each symbol is pinned to a corner and scales with the screen. Offsets use the symbol's
+   own size, not percentages of the section, whose height changes as the text wraps. */
 .intro__icon {
   position: absolute;
-  opacity: 1;
+  width: var(--size);
 }
 
 .intro__icon--large {
-  bottom: -30%;
-  right: 2%;
-  width: 300px;
+  --size: clamp(130px, 21vw, 300px);
+  top: calc(var(--size) * -0.4); /* 40% over the intro, 60% over "How It Works" */
+  right: clamp(-70px, 6vw - 90px, 2%);
   transform: rotate(15deg);
 }
 
 .intro__icon--medium {
-  top: 10%;
-  right: 9%;
-  width: 150px;
+  --size: clamp(70px, 11vw, 150px);
+  top: 20px;
+  right: clamp(-35px, 9vw - 70px, 9%);
   transform: rotate(-10deg);
 }
 
 .intro__icon--small {
-  top: 35%;
-  left: 10%;
-  width: 120px;
+  --size: clamp(60px, 9vw, 120px);
+  bottom: calc(var(--size) * 0.9);
+  left: clamp(-25px, 10vw - 62px, 10%);
   transform: rotate(15deg);
 }
 
 /* HOW IT WORKS SECTION */
 .how-it-works {
+  position: relative;
+  z-index: 2;
   padding: 60px 0;
   background-color: white;
   border-top-left-radius: 40px;
   border-top-right-radius: 40px;
   margin-top: -40px;
   text-align: center;
+}
+
+.how-it-works .container {
+  position: relative; /* keeps the text and cards in front of the large symbol */
 }
 
 .how-it-works__title {
