@@ -7,6 +7,15 @@ import { AuthDialogComponent } from './auth-dialog.component';
 
 export type AuthView = 'login' | 'signup';
 
+export interface AuthDialogOptions {
+  // why logging in is needed, when the user clicked something else
+  message?: string;
+  // page to go to after logging in
+  returnUrl?: string;
+  // anything else to do once logged in
+  afterLogin?: () => void;
+}
+
 // Shows login and sign-up as a pop-up over the current page. The URL's `auth` parameter
 // decides whether it is open, so the Back button closes it and it can be linked to.
 @Injectable({ providedIn: 'root' })
@@ -14,11 +23,12 @@ export class AuthDialogService {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private dialogRef: MatDialogRef<AuthDialogComponent> | null = null;
-  private returnUrl: string | null = null;
+  private options: AuthDialogOptions = {};
 
   readonly view = signal<AuthView>('login');
   // carries the address from sign-up over to the login form
   readonly email = signal('');
+  readonly message = signal<string | null>(null);
 
   constructor() {
     this.router.events
@@ -26,9 +36,9 @@ export class AuthDialogService {
       .subscribe(() => this.syncWithUrl());
   }
 
-  // returnUrl: page to go to after logging in, when the user was on the way to one
-  open(view: AuthView, returnUrl: string | null = null) {
-    this.returnUrl = returnUrl;
+  open(view: AuthView, options: AuthDialogOptions = {}) {
+    this.options = options;
+    this.message.set(options.message ?? null);
     this.setUrl(view);
   }
 
@@ -37,14 +47,15 @@ export class AuthDialogService {
   }
 
   finishLogin() {
-    const returnUrl = this.returnUrl;
-    this.returnUrl = null;
+    const { returnUrl, afterLogin } = this.options;
+    this.options = {};
     this.email.set('');
     if (returnUrl) {
       this.router.navigateByUrl(returnUrl, { replaceUrl: true });
     } else {
       this.setUrl(null, true);
     }
+    afterLogin?.();
   }
 
   private setUrl(auth: AuthView | null, replaceUrl = false) {

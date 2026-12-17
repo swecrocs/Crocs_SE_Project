@@ -46,7 +46,10 @@ export class HeaderComponent {
 
   goToProjects() {
     if (!this.isLoggedIn()) {
-      this.authDialog.open('login', '/projects');
+      this.authDialog.open('login', {
+        message: 'Log in or sign up first to see your projects.',
+        returnUrl: '/projects',
+      });
     } else {
       this.router.navigate(['/projects']);
     }
@@ -55,7 +58,10 @@ export class HeaderComponent {
   // called when “Invitations” is clicked in the nav
   goToInvitations() {
     if (!this.isLoggedIn()) {
-      this.authDialog.open('login');
+      this.authDialog.open('login', {
+        message: 'Log in or sign up first to see your invitations.',
+        afterLogin: () => this.showInvitationsModal.set(true),
+      });
     } else {
       this.showInvitationsModal.set(true);
     }

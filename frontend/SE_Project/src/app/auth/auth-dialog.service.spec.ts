@@ -56,12 +56,31 @@ describe('AuthDialogService', () => {
   });
 
   it('should continue to the requested page after logging in', async () => {
-    authDialog.open('login', '/edit-profile');
+    const afterLogin = vi.fn();
+    authDialog.open('login', { returnUrl: '/edit-profile', afterLogin });
     await settle();
+    expect(afterLogin).not.toHaveBeenCalled();
 
     authDialog.finishLogin();
     await settle();
     expect(router.url).toBe('/edit-profile');
+    expect(afterLogin).toHaveBeenCalledOnce();
+  });
+
+  it('should say why logging in is needed, also after switching to sign-up', async () => {
+    authDialog.open('login', { message: 'Log in first.' });
+    await settle();
+    expect(authDialog.message()).toBe('Log in first.');
+
+    authDialog.switchTo('signup');
+    await settle();
+    expect(authDialog.message()).toBe('Log in first.');
+
+    authDialog.open('login');
+    expect(authDialog.message()).toBeNull();
+
+    await router.navigateByUrl('/about');
+    await settle();
   });
 
   it('should open from the old login and sign-up addresses', async () => {

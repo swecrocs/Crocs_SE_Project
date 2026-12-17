@@ -20,7 +20,7 @@ export class HomeComponent {
     if (sessionStorage.getItem('token')) {
       this.router.navigate(['/projects']);
     } else {
-      this.authDialog.open('signup', '/projects');
+      this.authDialog.open('signup', { returnUrl: '/projects' });
     }
   }
 }

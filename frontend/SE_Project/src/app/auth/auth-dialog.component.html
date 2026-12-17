@@ -21,6 +21,13 @@
 </header>
 
 <div class="auth__body">
+  @if (message()) {
+    <p class="auth__message" role="status">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      {{ message() }}
+    </p>
+  }
+
   @if (view() === 'signup') {
     <app-registration animate.enter="auth__form--enter" />
   } @else {

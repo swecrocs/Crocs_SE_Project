@@ -54,6 +54,23 @@
   background: #ffffff;
 }
 
+.auth__message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f4f0e8;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auth__message mat-icon {
+  flex-shrink: 0;
+}
+
 .auth__form--enter {
   display: block;
   animation: auth-form-enter 240ms ease-out;
