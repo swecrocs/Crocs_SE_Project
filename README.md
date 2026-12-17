@@ -75,12 +75,12 @@ cd Crocs_SE_Project
 
 #### 5. Deployment
 
-`netlify.toml` and `render.yaml` set up the frontend on [Netlify](https://netlify.com) and the backend on
-[Render](https://render.com).
+The frontend runs on [Netlify](https://netlify.com), which reads its settings from `netlify.toml`. The backend runs on
+[Vercel](https://vercel.com), with a Postgres database on [Neon](https://neon.com).
 
-- Create a Postgres database and give Render its address as `DATABASE_URL`. Files on Render's free plan are lost on every
-  restart, so SQLite can't be used there.
-- Put the backend's address in `src/environments/environment.production.ts`, and the frontend's in `ALLOWED_ORIGINS`.
+- In Vercel, set the project's root directory to `backend`, and add `DATABASE_URL`, `JWT_SECRET` and `ALLOWED_ORIGINS`.
+  Vercel doesn't keep files, so SQLite can't be used there.
+- Put the backend's address in `src/environments/environment.production.ts`.
 
 ## Team Members and Roles
 
