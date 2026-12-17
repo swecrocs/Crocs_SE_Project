@@ -42,16 +42,6 @@
   margin: 0 auto 20px;
 }
 
-.intro__cta {
-  background-color: #1e293b;
-  color: white;
-  padding: 12px 24px;
-  font-size: 16px;
-  border: none;
-  border-radius: 25px;
-  cursor: pointer;
-}
-
 /* INTRO BACKGROUND ICONS */
 .intro__background {
   position: absolute;

@@ -1,94 +1,77 @@
-import type { MockedObject } from "vitest";
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectEditorComponent } from './projectEditor.component';
-import { ActivatedRoute } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { ProjectService, Project } from '../services/project.service';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { ReactiveFormsModule } from '@angular/forms';
+
+import { SessionService } from '../core/session.service';
+import { Project, ProjectService } from '../services/project.service';
+import { ProjectEditorComponent } from './projectEditor.component';
 
 describe('ProjectEditorComponent', () => {
-    let component: ProjectEditorComponent;
-    let fixture: ComponentFixture<ProjectEditorComponent>;
-    let mockProjectService: MockedObject<Pick<ProjectService, 'getProjectById'>>;
+  let component: ProjectEditorComponent;
+  let fixture: ComponentFixture<ProjectEditorComponent>;
+  const updateProject = vi.fn();
+  const fakeProject: Project = {
+    id: 1,
+    title: 'Test Project',
+    description: 'Test Description',
+    status: 'open',
+    visibility: 'public',
+    required_skills: ['Angular', 'TypeScript'],
+    owner_id: 5,
+  };
 
-    const fakeProject: Project = {
-        id: 1,
-        title: 'Test Project',
-        description: 'Test Description',
-        status: 'open',
-        visibility: 'public',
-        required_skills: ['Angular', 'TypeScript']
-    };
+  const openAs = (userId: number) => {
+    TestBed.inject(SessionService).start({ token: 'token', userId });
+    fixture = TestBed.createComponent(ProjectEditorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  };
 
-    beforeEach(async () => {
-        mockProjectService = {
-            getProjectById: vi.fn().mockName("ProjectService.getProjectById")
-        };
-
-        await TestBed.configureTestingModule({
-            imports: [
-                ProjectEditorComponent,
-                ReactiveFormsModule,
-                MatSnackBarModule
-            ],
-            providers: [
-                {
-                    provide: ProjectService,
-                    useValue: mockProjectService
-                },
-                {
-                    provide: ActivatedRoute,
-                    useValue: {
-                        paramMap: of({
-                            get: (key: string) => key === 'id' ? '1' : null
-                        })
-                    }
-                }
-            ]
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(ProjectEditorComponent);
-        component = fixture.componentInstance;
+  beforeEach(() => {
+    sessionStorage.clear();
+    updateProject.mockReset().mockReturnValue(of(fakeProject));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '1' })) } },
+        { provide: ProjectService, useValue: { getProjectById: () => of(fakeProject), updateProject } },
+      ],
     });
+    vi.spyOn(TestBed.inject(MatSnackBar), 'open').mockReturnValue(undefined!);
+  });
 
-    it('should create the component', () => {
-        expect(component).toBeTruthy();
+  afterEach(() => sessionStorage.clear());
+
+  it('should load the project and save the changes', () => {
+    openAs(5);
+    expect(component.form.value.title).toBe('Test Project');
+
+    component.form.controls.title.setValue('New title');
+    component.removeSkill('Angular');
+    component.addSkill({ value: ' Go ', chipInput: { clear: () => {} } } as any);
+    component.addSkill({ value: 'Go', chipInput: { clear: () => {} } } as any);
+    component.save();
+
+    expect(updateProject).toHaveBeenCalledWith(1, {
+      title: 'New title',
+      description: 'Test Description',
+      status: 'open',
+      visibility: 'public',
+      required_skills: ['TypeScript', 'Go'],
     });
+  });
 
-    it('should initialize form and load project', () => {
-        mockProjectService.getProjectById.mockReturnValue(of(fakeProject));
-        fixture.detectChanges();
+  it('should not save without a title', () => {
+    openAs(5);
+    component.form.controls.title.setValue('  ');
+    component.save();
+    expect(updateProject).not.toHaveBeenCalled();
+  });
 
-        expect(component.projectForm).toBeTruthy();
-        expect(component.projectForm.get('title')?.value).toBe(fakeProject.title);
-        expect(component.skills()).toEqual(fakeProject.required_skills);
-    });
-
-    it('should add a skill to the form', () => {
-        component.projectForm = component['fb'].group({
-            title: [''],
-            description: [''],
-            status: [''],
-            visibility: [''],
-            required_skills: [''],
-            skills: ['']
-        });
-
-        component.skills.set(['HTML']);
-        const event = { value: 'CSS', chipInput: { clear: () => { } } } as any;
-
-        component.handleAddSkill(event);
-        expect(component.skills()).toContain('CSS');
-    });
-
-    it('should delete a skill from the form', () => {
-        component.skills.set(['HTML', 'CSS']);
-        component.projectForm = component['fb'].group({
-            skills: ['']
-        });
-
-        component.handleDeleteSkill('CSS');
-        expect(component.skills()).toEqual(['HTML']);
-    });
+  it('should be read-only for collaborators', () => {
+    openAs(6);
+    expect(component.form.disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain('Save project');
+  });
 });

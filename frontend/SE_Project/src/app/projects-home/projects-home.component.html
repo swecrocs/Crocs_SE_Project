@@ -1,124 +1,61 @@
-<app-header></app-header>
-
-<div class="projects-page">
-  <h2 class="projects-page-title">Your Projects</h2>
-  <p class="projects-page-description">
-    Manage and explore your research projects here.
-  </p>
-
-  <button class="add-project-btn" (click)="onCreateProject()">
-    + Create Project
-  </button>
-
-  @if (loading()) {
-    <p class="loading-message">Loading your projects...</p>
-  }
-  @if (errorMessage() && !loading()) {
-    <p class="error-message">
-      {{ errorMessage() }}
-    </p>
-  }
-
-  @if (!loading() && projects().length > 0) {
-    <div class="projects-grid">
-      @for (project of projects(); track project) {
-        <div
-          class="project-card"
-          (click)="openProject(project.id)"
-          >
-          <div class="project-card-header">
-            <h3 class="project-card-title">{{ project.title }}</h3>
-          </div>
-          <div class="project-card-body">
-            <p class="project-card-description">
-              {{ project.description }}
-            </p>
-          </div>
-        </div>
-      }
+<section class="page">
+  <div class="page__inner">
+    <div class="projects__top">
+      <div>
+        <h1 class="page__title">Your projects</h1>
+        <p class="page__subtitle">Projects you own or collaborate on.</p>
+      </div>
+      <button type="button" class="btn" (click)="create()">New project</button>
     </div>
-  }
 
-  @if (showCreateModal()) {
-    <div class="modal-backdrop">
-      <div class="modal">
-        <div class="modal-header">
-          <h2>Create New Project</h2>
-          <button class="close-btn" (click)="closeModal()">✕</button>
-        </div>
-        <form
-          [formGroup]="createForm"
-          (ngSubmit)="submitCreateForm()"
-          class="modal-form"
-          >
-          <div class="form-group">
-            <label>Title <span class="required">*</span></label>
-            <input type="text" formControlName="title" />
-            @if (
-              createForm.get('title')?.touched &&
-              createForm.get('title')?.invalid
-              ) {
-              <div
-                class="error-msg"
-                >
-                Title is required.
-              </div>
-            }
-          </div>
-          <div class="form-group">
-            <label>Description</label>
-            <textarea formControlName="description"></textarea>
-          </div>
-          <div class="form-group">
-            <label>Status <span class="required">*</span></label>
-            <select formControlName="status">
-              <option value="open">Open</option>
-              <option value="closed">Closed</option>
-            </select>
-            @if (
-              createForm.get('status')?.touched &&
-              createForm.get('status')?.invalid
-              ) {
-              <div
-                class="error-msg"
-                >
-                Status is required.
-              </div>
-            }
-          </div>
-          <div class="form-group">
-            <label>Visibility <span class="required">*</span></label>
-            <select formControlName="visibility">
-              <option value="private">Private</option>
-              <option value="public">Public</option>
-            </select>
-            @if (
-              createForm.get('visibility')?.touched &&
-              createForm.get('visibility')?.invalid
-              ) {
-              <div
-                class="error-msg"
-                >
-                Visibility is required.
-              </div>
-            }
-          </div>
-          <div class="form-group">
-            <label>Required Skills (comma separated)</label>
-            <input
-              type="text"
-              formControlName="required_skills"
-              placeholder="e.g. Angular, TypeScript"
-              />
-            </div>
-            <div class="modal-actions">
-              <button type="button" class="modal-cancel-btn" (click)="closeModal()">
-                Cancel
-              </button>
-              <button type="submit" class="modal-submit-btn">Create</button>
-            </div>
-          </form>
-        </div>
+    @if (loading()) {
+      <p class="notice" role="status">Loading your projects…</p>
+    } @else if (error()) {
+      <div class="notice card" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn--secondary" (click)="load()">
+          Try again
+        </button>
+      </div>
+    } @else if (projects().length) {
+      <ul class="projects__grid">
+        @for (project of projects(); track project.id) {
+          <li>
+            <a [routerLink]="['/projects', project.id]" class="project">
+              <span class="project__status" [attr.data-status]="project.status">
+                {{ statusLabel(project.status) }}
+              </span>
+              <h2 class="project__title">{{ project.title }}</h2>
+              <p class="project__description">
+                {{ project.description || 'No description yet.' }}
+              </p>
+              @if (project.required_skills.length) {
+                <span class="project__skills">
+                  @for (skill of project.required_skills.slice(0, 4); track $index) {
+                    <span class="tag">{{ skill }}</span>
+                  }
+                  @if (project.required_skills.length > 4) {
+                    <span class="tag">+{{ project.required_skills.length - 4 }}</span>
+                  }
+                </span>
+              }
+              <span class="project__footer">
+                <span>{{ project.owner_id === userId() ? 'Owner' : 'Collaborator' }}</span>
+                <span>{{ project.visibility === 'public' ? 'Public' : 'Private' }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="notice card">
+        <img src="assets/icons/The Grid Icon Outlined.svg" alt="" />
+        <h2>No projects yet</h2>
+        <p>Start one and invite collaborators, or check your invitations.</p>
+        <button type="button" class="btn" (click)="create()">
+          Create your first project
+        </button>
       </div>
     }
   </div>
+</section>

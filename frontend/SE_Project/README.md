@@ -1,6 +1,6 @@
 # SEProject
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.3.
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli) and uses Angular 22.
 
 ## Development server
 
@@ -38,7 +38,7 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+To execute unit tests with [Vitest](https://vitest.dev), use the following command:
 
 ```bash
 ng test
@@ -46,13 +46,11 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+With the development server running, run the [Cypress](https://www.cypress.io) tests with:
 
 ```bash
-ng e2e
+npx cypress run
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
 ## Additional Resources
 

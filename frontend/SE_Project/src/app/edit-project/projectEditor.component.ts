@@ -1,171 +1,134 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-
-import {
-  FormBuilder,
-  FormGroup,
-  NgForm,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import {
-  MatSnackBar,
-  MatSnackBarVerticalPosition,
-} from '@angular/material/snack-bar';
-import { HeaderComponent } from '../header/header.component';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { MatSelectModule } from '@angular/material/select';
-import { Project, ProjectService } from '../services/project.service';
-import { ActivatedRoute } from '@angular/router';
-import { InviteCollaboratorModalComponent } from '../invite-collaborator-modal/invite-collaborator-modal.component';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+
+import { apiErrorMessage } from '../core/api-error';
+import { retryAfterLogin } from '../core/retry-after-login';
+import { SessionService } from '../core/session.service';
+import { InviteCollaboratorDialogComponent } from '../invite-collaborator/invite-collaborator-dialog.component';
+import {
+  PROJECT_STATUSES,
+  PROJECT_VISIBILITIES,
+  Project,
+  ProjectService,
+} from '../services/project.service';
+import { gridDialog } from '../ui/dialog';
 
 @Component({
-  selector: 'app-project_editor',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    HeaderComponent,
-    MatChipsModule,
-    MatSelectModule,
-    InviteCollaboratorModalComponent
-],
+  selector: 'app-project-editor',
+  imports: [MatChipsModule, MatIconModule, ReactiveFormsModule, RouterLink],
   templateUrl: './projectEditor.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./projectEditor.component.css'],
+  styleUrl: './projectEditor.component.css',
 })
 export class ProjectEditorComponent {
-  private registerPrompt = inject(MatSnackBar);
-  verticalPosition: MatSnackBarVerticalPosition = 'top';
+  private projectService = inject(ProjectService);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private session = inject(SessionService);
+  private projectId = 0;
 
-  projectForm!: FormGroup;
-  project: Project | null = null;
-  projectId: number = 0;
+  readonly statuses = PROJECT_STATUSES;
+  readonly visibilities = PROJECT_VISIBILITIES;
+  readonly separatorKeys = [ENTER, COMMA];
 
-  readonly addOnBlur = true;
-  readonly separatorKeysCodes = [ENTER, COMMA] as const;
+  project = signal<Project | null>(null);
+  isOwner = computed(() => this.project()?.owner_id === this.session.userId());
   skills = signal<string[]>([]);
+  loading = signal(true);
+  saving = signal(false);
+  submitted = signal(false);
+  error = signal<string | null>(null);
 
-  statusOptions = ['open', 'closed'];
-  visibilityOptions = ['private', 'public'];
+  form = inject(NonNullableFormBuilder).group({
+    title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
+    description: ['', Validators.maxLength(5000)],
+    status: ['open'],
+    visibility: ['private'],
+  });
 
-  constructor(
-    private fb: FormBuilder,
-    private projectService: ProjectService,
-    private route: ActivatedRoute
-  ) {}
-
-  ngOnInit() {
-    this.projectForm = this.fb.group({
-      title: ['', Validators.required],
-      description: [''],
-      status: ['', Validators.required],
-      visibility: ['', Validators.required],
-      required_skills: [''],
-    });
-    this.loadProject();
+  constructor() {
+    retryAfterLogin(this.error, () => this.load());
+    // the page is reused when going from one project to another, such as after joining one
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        this.projectId = Number(params.get('id'));
+        this.load();
+      });
   }
 
-  showInviteModal = signal(false);
-
-  openInviteModal() {
-    this.showInviteModal.set(true);
-  }
-  closeInviteModal() {
-    this.showInviteModal.set(false);
-  }
-
-  loadProject() {
-    this.route.paramMap.subscribe((params) => {
-      const idParam = params.get('id');
-      this.projectId = idParam ? +idParam : 0;
-
-      if (this.projectId) {
-        this.projectService.getProjectById(this.projectId).subscribe((data) => {
-          if (data !== null) {
-            this.projectForm.patchValue(data);
-            if (data.required_skills.length > 0)
-              this.skills.set(data.required_skills);
-          } else {
-            this.handlePromptOpen('Project not found', 'close');
-          }
-        });
-      }
+  load() {
+    this.loading.set(true);
+    this.error.set(null);
+    this.submitted.set(false);
+    this.projectService.getProjectById(this.projectId).subscribe({
+      next: (project) => {
+        this.project.set(project);
+        this.form.patchValue(project);
+        this.skills.set(project.required_skills);
+        // collaborators can read the details, but only the owner can change them
+        if (this.isOwner()) {
+          this.form.enable();
+        } else {
+          this.form.disable();
+        }
+        this.loading.set(false);
+      },
+      error: (error) => {
+        this.error.set(apiErrorMessage(error, "Couldn't load the project."));
+        this.loading.set(false);
+      },
     });
   }
 
-  handleSave() {
-    if (this.projectForm.invalid) {
-      this.handlePromptOpen('Please fill out required fields.', 'close');
-      return;
-    }
+  save() {
+    this.submitted.set(true);
+    if (this.form.invalid) return;
 
-    // Get the form values
-    const formValue = this.projectForm.value;
-
-    // Add project id to form value
-    const updatedProject: Project = {
-      ...formValue,
-      id: this.projectId,
-    };
-
+    this.saving.set(true);
     this.projectService
-      .updateProject(this.projectId, updatedProject)
+      .updateProject(this.projectId, {
+        ...this.form.getRawValue(),
+        required_skills: this.skills(),
+      })
       .subscribe({
-        next: () => {
-          this.handlePromptOpen('Project saved successfully!', 'OK');
+        next: (project) => {
+          this.project.set(project);
+          this.saving.set(false);
+          this.snackBar.open('Project saved.', 'Close');
         },
-        error: (err) => {
-          console.error('Failed to save project:', err);
-          this.handlePromptOpen('Failed to save project.', 'close');
+        error: (error) => {
+          this.saving.set(false);
+          this.snackBar.open(
+            apiErrorMessage(error, "Couldn't save the project."),
+            'Close'
+          );
         },
       });
   }
 
-  handleAddSkill(event: MatChipInputEvent): void {
-    const value = (event.value || '').trim();
-
-    // Add skill
-    if (value) {
-      this.skills.update((skills) => [...skills, value]);
-      // Update form
-      this.projectForm.get('required_skills')?.setValue([...this.skills()]);
+  addSkill(event: MatChipInputEvent) {
+    const skill = event.value.trim();
+    if (skill && !this.skills().includes(skill)) {
+      this.skills.update((skills) => [...skills, skill]);
     }
-
-    // Clear the input value
-    event.chipInput!.clear();
+    event.chipInput.clear();
   }
 
-  handleDeleteSkill(skill: string) {
-    this.skills.update((skills) => {
-      const index = skills.indexOf(skill);
-      if (index < 0) {
-        return skills;
-      }
+  removeSkill(skill: string) {
+    this.skills.update((skills) => skills.filter((item) => item !== skill));
+  }
 
-      skills.splice(index, 1);
-      return [...skills];
+  invite() {
+    this.dialog.open(InviteCollaboratorDialogComponent, {
+      ...gridDialog('invite-title'),
+      data: { projectId: this.projectId },
     });
-    // Update form
-    this.projectForm.get('required_skills')?.setValue([...this.skills()]);
-  }
-
-  // show feedback prompt
-  handlePromptOpen(message: string, action: string) {
-    this.registerPrompt.open(message, action, {
-      verticalPosition: this.verticalPosition,
-      duration: 5000,
-    });
-  }
-
-  isNotEmptyString(str: string) {
-    return str && str.length > 0;
   }
 }

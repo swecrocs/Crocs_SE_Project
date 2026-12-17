@@ -42,6 +42,7 @@ cd Crocs_SE_Project
   npm start     # should invoke `ng serve --open` and open http://localhost:4200
   ```
 - After that you should see your app live at http://localhost:4200.
+- The backend's address is set in `src/environments/environment.ts`. Change it there when deploying.
 
 #### 4. Backend Setup
 
@@ -59,6 +60,14 @@ cd Crocs_SE_Project
   ```
 - Set a `JWT_SECRET` environment variable to a long random string wherever the backend is deployed. Without it, the server
   generates a random key on each start and everyone has to log in again after a restart.
+- These environment variables are optional:
+
+  | Variable          | Default                 | What it sets                                           |
+  | ----------------- | ----------------------- | ------------------------------------------------------ |
+  | `ALLOWED_ORIGINS` | `http://localhost:4200` | Sites that may call the API, separated by commas       |
+  | `PORT`            | `8080`                  | The port the server listens on                         |
+  | `DB_PATH`         | `users.db`              | The SQLite database file                               |
+
 - Need access to the backend API docs? Visit
   ```
   http://localhost:8080/swagger/index.html#/

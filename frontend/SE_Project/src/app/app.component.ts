@@ -1,21 +1,20 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 import { AuthDialogService } from './auth/auth-dialog.service';
+import { HeaderComponent } from './header/header.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [RouterModule], // ✅ Import RouterModule to recognize <router-outlet>
+  imports: [HeaderComponent, RouterOutlet],
   template: `
-    <router-outlet (activate)="scrollToTop()"></router-outlet>
+    <app-header />
+    <main>
+      <router-outlet (activate)="scrollToTop()" />
+    </main>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styles: [],
 })
 export class AppComponent {
-  title = 'SE_Project';
-
   constructor() {
     // starts watching the URL for the login and sign-up pop-up
     inject(AuthDialogService);

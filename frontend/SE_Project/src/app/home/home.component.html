@@ -1,169 +1,164 @@
-<body>
-  <!-- HEADER SECTION -->
-  <app-header></app-header>
-
-  <section class="intro-how-wrapper">
-    <!-- INTRO SECTION -->
-    <section class="intro">
-      <div class="container">
-        <div class="intro__content">
-          <h1 class="intro__title">
-            Where Brilliant
-            <span class="intro__title-break">Minds Connect.</span>
-          </h1>
-          <p class="intro__description">
-            Join a global network of top researchers, collaborate on projects,
-            and fast-track discoveries— <em>together.</em>
-          </p>
-          <button class="intro__cta" (click)="getStarted()">Get Started</button>
-        </div>
+<section class="intro-how-wrapper">
+  <!-- INTRO SECTION -->
+  <section class="intro">
+    <div class="container">
+      <div class="intro__content">
+        <h1 class="intro__title">
+          Where Brilliant
+          <span class="intro__title-break">Minds Connect.</span>
+        </h1>
+        <p class="intro__description">
+          Join a global network of top researchers, collaborate on projects,
+          and fast-track discoveries— <em>together.</em>
+        </p>
+        <button type="button" class="btn" (click)="getStarted()">Get Started</button>
       </div>
-      <div class="intro__background">
-        <img
-          src="assets/icons/The Grid Icon Outlined.svg"
-          alt=""
-          class="intro__icon intro__icon--small"
-        />
-        <img
-          src="assets/icons/The Grid Icon Outlined.svg"
-          alt=""
-          class="intro__icon intro__icon--medium"
-        />
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS SECTION -->
-    <section class="how-it-works">
-      <!-- Sits across the intro and this section, behind the text and cards -->
+    </div>
+    <div class="intro__background">
       <img
         src="assets/icons/The Grid Icon Outlined.svg"
         alt=""
-        class="intro__icon intro__icon--large"
+        class="intro__icon intro__icon--small"
       />
-      <div class="container">
-        <h2 class="how-it-works__title">How It Works</h2>
-        <div class="how-it-works__cards">
-          <article class="how-it-works__card">
-            <img
-              src="assets/icons/Abstract Icon 1.svg"
-              alt="Step 1"
-              class="how-it-works__icon"
-            />
-            <h3 class="how-it-works__card-title">Create Your Profile</h3>
-            <p class="how-it-works__card-description">
-              Set up a detailed profile highlighting your research interests and
-              expertise. This helps like-minded researchers find and connect
-              with you.
-            </p>
-          </article>
-          <article class="how-it-works__card">
-            <img
-              src="assets/icons/Abstract Icon 2.svg"
-              alt="Step 2"
-              class="how-it-works__icon"
-            />
-            <h3 class="how-it-works__card-title">Discover Opportunities</h3>
-            <p class="how-it-works__card-description">
-              Browse ongoing projects, discussion boards, and specialized
-              communities. Find your niche or explore new avenues of research.
-            </p>
-          </article>
-          <article class="how-it-works__card">
-            <img
-              src="assets/icons/Abstract Icon 3.svg"
-              alt="Step 3"
-              class="how-it-works__icon"
-            />
-            <h3 class="how-it-works__card-title">Collaborate & Grow</h3>
-            <p class="how-it-works__card-description">
-              Connect with fellow researchers, exchange ideas, and work
-              collectively to publish groundbreaking findings.
-            </p>
-          </article>
+      <img
+        src="assets/icons/The Grid Icon Outlined.svg"
+        alt=""
+        class="intro__icon intro__icon--medium"
+      />
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS SECTION -->
+  <section class="how-it-works">
+    <!-- Sits across the intro and this section, behind the text and cards -->
+    <img
+      src="assets/icons/The Grid Icon Outlined.svg"
+      alt=""
+      class="intro__icon intro__icon--large"
+    />
+    <div class="container">
+      <h2 class="how-it-works__title">How It Works</h2>
+      <div class="how-it-works__cards">
+        <article class="how-it-works__card">
+          <img
+            src="assets/icons/Abstract Icon 1.svg"
+            alt=""
+            class="how-it-works__icon"
+          />
+          <h3 class="how-it-works__card-title">Create Your Profile</h3>
+          <p class="how-it-works__card-description">
+            Set up a detailed profile highlighting your research interests and
+            expertise. This helps like-minded researchers find and connect
+            with you.
+          </p>
+        </article>
+        <article class="how-it-works__card">
+          <img
+            src="assets/icons/Abstract Icon 2.svg"
+            alt=""
+            class="how-it-works__icon"
+          />
+          <h3 class="how-it-works__card-title">Discover Opportunities</h3>
+          <p class="how-it-works__card-description">
+            Browse ongoing projects, discussion boards, and specialized
+            communities. Find your niche or explore new avenues of research.
+          </p>
+        </article>
+        <article class="how-it-works__card">
+          <img
+            src="assets/icons/Abstract Icon 3.svg"
+            alt=""
+            class="how-it-works__icon"
+          />
+          <h3 class="how-it-works__card-title">Collaborate & Grow</h3>
+          <p class="how-it-works__card-description">
+            Connect with fellow researchers, exchange ideas, and work
+            collectively to publish groundbreaking findings.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</section>
+<!-- FIND PROJECTS SECTION -->
+<section class="projects">
+  <div class="container projects__container">
+    <div class="projects__intro">
+      <h2 class="projects__title">Find Projects <br />by Subfield</h2>
+      <p class="projects__subheading">
+        <strong>Explore the Research Frontier</strong>
+      </p>
+      <p class="projects__description">
+        Delve into a variety of specialized fields—from quantum computing to
+        medical engineering—and discover projects that match your passion and
+        expertise.
+      </p>
+    </div>
+    <!-- Decorative until there are project cards to show here -->
+    <div class="projects__symbols" aria-hidden="true">
+      <span class="projects__symbol">
+        <img src="assets/icons/Abstract Icon 1.svg" alt="" />
+      </span>
+      <span class="projects__symbol">
+        <img src="assets/icons/Abstract Icon 2.svg" alt="" />
+      </span>
+      <span class="projects__symbol">
+        <img src="assets/icons/Abstract Icon 3.svg" alt="" />
+      </span>
+      <span class="projects__symbol">
+        <img src="assets/icons/Abstract Icon 4.svg" alt="" />
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- COLLABORATE WITH EXPERTS SECTION -->
+<section class="collaboration">
+  <div class="container collaboration__container">
+    <!-- Intro Content -->
+    <div class="collaboration__intro">
+      <h2 class="collaboration__title">Collaborate</h2>
+      <p class="collaboration__subheading">
+        <strong>Network with Leading Scholars</strong>
+      </p>
+      <p class="collaboration__description">
+        Expand your professional circle and learn from the best. Join forces
+        with renowned researchers, share insights, and push the boundaries of
+        discovery.
+      </p>
+    </div>
+
+    <!-- Expert Cards -->
+    <div class="collaboration__experts">
+      <article class="expert-card">
+        <img
+          src="assets/images/expert1.jpg"
+          alt="Alin Dobra"
+          class="expert-card__img"
+        />
+        <div class="expert-card__info">
+          <strong class="expert-card__name">Alin Dobra</strong>
+          <p class="expert-card__details">
+            Databases & Cybersecurity | 75+ Publications
+          </p>
+          <p class="expert-card__institution">University of Florida</p>
         </div>
-      </div>
-    </section>
-  </section>
-  <!-- FIND PROJECTS SECTION -->
-  <section class="projects">
-    <div class="container projects__container">
-      <div class="projects__intro">
-        <h2 class="projects__title">Find Projects <br />by Subfield</h2>
-        <p class="projects__subheading">
-          <strong>Explore the Research Frontier</strong>
-        </p>
-        <p class="projects__description">
-          Delve into a variety of specialized fields—from quantum computing to
-          medical engineering—and discover projects that match your passion and
-          expertise.
-        </p>
-      </div>
-      <!-- Decorative until there are project cards to show here -->
-      <div class="projects__symbols" aria-hidden="true">
-        <span class="projects__symbol">
-          <img src="assets/icons/Abstract Icon 1.svg" alt="" />
-        </span>
-        <span class="projects__symbol">
-          <img src="assets/icons/Abstract Icon 2.svg" alt="" />
-        </span>
-        <span class="projects__symbol">
-          <img src="assets/icons/Abstract Icon 3.svg" alt="" />
-        </span>
-        <span class="projects__symbol">
-          <img src="assets/icons/Abstract Icon 4.svg" alt="" />
-        </span>
-      </div>
+      </article>
+
+      <article class="expert-card">
+        <img
+          src="assets/images/expert2.jpg"
+          alt="Petar Veličković"
+          class="expert-card__img"
+        />
+        <div class="expert-card__info">
+          <strong class="expert-card__name">Petar Veličković</strong>
+          <p class="expert-card__details">
+            Deep Learning | 100+ Publications
+          </p>
+          <p class="expert-card__institution">University of Cambridge</p>
+        </div>
+      </article>
     </div>
-  </section>
-
-  <!-- COLLABORATE WITH EXPERTS SECTION -->
-  <section class="collaboration">
-    <div class="container collaboration__container">
-      <!-- Intro Content -->
-      <div class="collaboration__intro">
-        <h2 class="collaboration__title">Collaborate</h2>
-        <p class="collaboration__subheading">
-          <strong>Network with Leading Scholars</strong>
-        </p>
-        <p class="collaboration__description">
-          Expand your professional circle and learn from the best. Join forces
-          with renowned researchers, share insights, and push the boundaries of
-          discovery.
-        </p>
-      </div>
-
-      <!-- Expert Cards -->
-      <div class="collaboration__experts">
-        <article class="expert-card">
-          <img
-            src="assets/images/expert1.jpg"
-            alt="Expert 1"
-            class="expert-card__img"
-          />
-          <div class="expert-card__info">
-            <strong class="expert-card__name">Alin Dobra</strong>
-            <p class="expert-card__details">
-              Databases & Cybersecurity | 75+ Publications
-            </p>
-            <p class="expert-card__institution">University of Florida</p>
-          </div>
-        </article>
-
-        <article class="expert-card">
-          <img
-            src="assets/images/expert2.jpg"
-            alt="Expert 2"
-            class="expert-card__img"
-          />
-          <div class="expert-card__info">
-            <strong class="expert-card__name">Petar Veličković</strong>
-            <p class="expert-card__details">
-              Deep Learning | 100+ Publications
-            </p>
-            <p class="expert-card__institution">University of Cambridge</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-</body>
+  </div>
+</section>

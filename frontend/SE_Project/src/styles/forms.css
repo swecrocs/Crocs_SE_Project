@@ -1,0 +1,221 @@
+/* Buttons, form fields, cards and messages shared by every page and pop-up */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border: 1px solid #1e293b;
+  border-radius: 25px;
+  background-color: #1e293b;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: #1e293b;
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background-color: rgba(30, 41, 59, 0.08);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgba(30, 41, 59, 0.45);
+  outline-offset: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px 16px;
+}
+
+.form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form__group label {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.form__hint {
+  color: #555d67;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.form__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b9b2a4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 16px; /* smaller text makes iPhones zoom in on focus */
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea.form__input {
+  min-height: 110px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.form__input:focus {
+  border-color: #1e293b;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.18);
+  outline: none;
+}
+
+.form__input:disabled {
+  opacity: 1; /* browsers fade disabled dropdowns */
+  background: #f4f0e8;
+  color: #555d67;
+}
+
+.form__password {
+  position: relative;
+}
+
+.form__password .form__input {
+  padding-right: 48px;
+}
+
+.form__toggle {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #555d67;
+  cursor: pointer;
+}
+
+.form__error {
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.form__actions .btn {
+  flex: 1 1 160px;
+}
+
+.form__switch {
+  color: #555d67;
+  font-size: 15px;
+  text-align: center;
+}
+
+.form__switch button {
+  border: none;
+  background: none;
+  color: #1e293b;
+  font-size: inherit;
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Beige page with a white card, used by the project and profile pages */
+.page {
+  min-height: calc(100vh - 76px);
+  padding: 48px 5% 80px;
+  border-radius: 40px 40px 0 0;
+  background-color: #e1d9c9;
+}
+
+.page__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page__inner--narrow {
+  max-width: 680px;
+}
+
+.page__title {
+  color: #1e293b;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: bold;
+}
+
+.page__subtitle {
+  margin-top: 6px;
+  color: #475569;
+  font-size: 17px;
+}
+
+.card {
+  padding: clamp(20px, 4vw, 36px);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(30, 41, 59, 0.08);
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #f4f0e8;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Text and an action centered in an empty area */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  color: #475569;
+  font-size: 16px;
+  text-align: center;
+}
+
+.notice h2 {
+  color: #1e293b;
+  font-size: 22px;
+}
+
+.notice img {
+  width: 110px;
+}

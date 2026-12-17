@@ -1,102 +1,36 @@
-.container {
-  width: 90%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px 0;
-}
-
-textarea {
-  resize: none;
-}
-
-.project {
-  padding: 60px 0;
-  background-color: #e1d9c9;
-  min-height: 80vh;
-}
-
-.project_title {
-  font-size: 42px;
-  font-weight: bold;
-  max-width: 600px; /* lines up with the form below */
-  margin: 0 auto 40px;
-  color: #000;
-  text-align: left;
-}
-
-.project_form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.form-group label {
+.back {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: #1e293b;
   font-weight: 600;
-  margin-bottom: 5px;
+  text-decoration: none;
 }
 
-.form-group .required {
-  color: red;
+.back:hover {
+  text-decoration: underline;
 }
 
-.form-group input,
-.form-group textarea {
-  padding: 10px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+.page__title {
+  overflow-wrap: anywhere;
 }
 
-.input-field {
-  width: 100%;
-  padding: 10px;
-  background-color: #fff;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+.editor {
+  margin-top: 24px;
 }
 
-::ng-deep .skill-input {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.form-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.project_save-btn,
-.invite-btn {
-  flex: 1;
-  padding: 12px 0;
-  font-weight: bold;
+.editor__skill {
+  flex: 1 1 120px;
+  min-width: 120px;
+  padding: 6px 4px;
   border: none;
-  border-radius: 25px;
-  cursor: pointer;
+  background: transparent;
+  font-size: 16px;
+  outline: none;
 }
 
-.project_save-btn {
-  background-color: #1e293b;
-  color: #fff;
-}
-
-.project_save-btn:hover {
-  background-color: #16202a;
-}
-
-.invite-btn {
-  background-color: #1e293b;
-  color: #fff;
-}
-
-.invite-btn:hover {
-  background-color: #16202a;
+.editor__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #475569;
 }

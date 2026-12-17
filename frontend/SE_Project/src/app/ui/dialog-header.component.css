@@ -1,0 +1,52 @@
+:host {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 30px 32px 24px;
+  background-color: #e1d9c9;
+  color: #1e293b;
+}
+
+.dialog-header__symbol {
+  position: absolute;
+  right: -34px;
+  bottom: -62px;
+  width: 150px;
+  transform: rotate(15deg);
+}
+
+.dialog-header__title {
+  position: relative;
+  padding-right: 56px;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.dialog-header__subtitle {
+  position: relative;
+  max-width: 260px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.dialog-header__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  :host {
+    padding: 22px 22px 18px;
+  }
+}

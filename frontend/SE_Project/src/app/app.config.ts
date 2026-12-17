@@ -1,10 +1,10 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideZoneChangeDetection } from '@angular/core';
+import { MAT_SNACK_BAR_DEFAULT_OPTIONS } from '@angular/material/snack-bar';
 import { Router, provideRouter, withViewTransitions } from '@angular/router';
-import { provideHttpClient, withXhr } from '@angular/common/http';
-import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './core/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,8 +24,10 @@ export const appConfig: ApplicationConfig = {
         },
       })
     ),
-    provideHttpClient(withXhr()),
-    provideClientHydration(withNoIncrementalHydration()),
-    provideAnimationsAsync(),
+    provideHttpClient(withInterceptors([authInterceptor])),
+    {
+      provide: MAT_SNACK_BAR_DEFAULT_OPTIONS,
+      useValue: { duration: 5000 },
+    },
   ],
 };

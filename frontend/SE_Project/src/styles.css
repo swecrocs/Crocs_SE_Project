@@ -1,46 +1,31 @@
+@import './styles/forms.css';
+
+/* One variable font file per style covers every weight */
 @font-face {
   font-family: "Funnel Sans";
-  src: url("assets/fonts/Funnel_Sans/FunnelSans-Regular.ttf") format("truetype"),
-    url("assets/fonts/Funnel_Sans/FunnelSans-Light.ttf") format("truetype"),
-    url("assets/fonts/Funnel_Sans/FunnelSans-Bold.ttf") format("truetype"),
-    url("assets/fonts/Funnel_Sans/FunnelSans-Italic.ttf") format("truetype"),
-    url("assets/fonts/Funnel_Sans/FunnelSans-Medium.ttf") format("truetype");
-  font-weight: normal;
+  src: url("assets/fonts/Funnel_Sans/FunnelSans-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 800;
   font-style: normal;
+  font-display: swap;
 }
 
-/* Bold */
 @font-face {
   font-family: "Funnel Sans";
-  src: url("assets/fonts/Funnel_Sans/FunnelSans-Bold.ttf") format("truetype");
-  font-weight: bold;
-  font-style: normal;
-}
-
-/* Italic */
-@font-face {
-  font-family: "Funnel Sans";
-  src: url("assets/fonts/Funnel_Sans/FunnelSans-Italic.ttf") format("truetype");
-  font-weight: normal;
+  src: url("assets/fonts/Funnel_Sans/FunnelSans-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 800;
   font-style: italic;
+  font-display: swap;
 }
 
-/* Global Reset & Box-Sizing */
 * {
   box-sizing: border-box;
-  font-family: "Funnel Sans", sans-serif;
   margin: 0;
   padding: 0;
+  font-family: "Funnel Sans", sans-serif;
 }
 
-/* Global Body Styles */
 body {
   background-color: #f5f5f5;
-}
-
-html,
-body {
-  height: 100%;
 }
 
 /* Always reserve the scrollbar. Otherwise a pop-up locking the scroll changes the width
@@ -83,17 +68,27 @@ body {
   }
 }
 
-/* LOGIN AND SIGN-UP POP-UP */
-.auth-dialog-panel {
+/* POP-UPS */
+.grid-dialog {
   --mat-dialog-container-shape: 28px;
   --mat-dialog-container-color: #ffffff;
 }
 
-.auth-dialog-panel .mat-mdc-dialog-surface {
+.grid-dialog .mat-mdc-dialog-surface {
   overflow-x: hidden;
 }
 
-.auth-dialog-backdrop {
+.grid-dialog__body {
+  padding: 24px 32px 28px;
+}
+
+.grid-dialog-backdrop {
   background: rgba(30, 41, 59, 0.55);
   backdrop-filter: blur(3px);
+}
+
+@media (max-width: 480px) {
+  .grid-dialog__body {
+    padding: 20px 22px 24px;
+  }
 }

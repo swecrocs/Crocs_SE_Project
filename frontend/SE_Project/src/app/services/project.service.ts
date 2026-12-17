@@ -1,17 +1,38 @@
-// src/app/services/project.service.ts
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-export interface Project {
-  id?: number;
+// These match the values the backend accepts
+export const PROJECT_STATUSES = [
+  { value: 'open', label: 'Open' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'completed', label: 'Completed' },
+] as const;
+
+export const PROJECT_VISIBILITIES = [
+  { value: 'private', label: 'Private' },
+  { value: 'public', label: 'Public' },
+] as const;
+
+export const COLLABORATOR_ROLES = [
+  { value: 'researcher', label: 'Researcher' },
+  { value: 'programmer', label: 'Programmer' },
+  { value: 'editor', label: 'Editor' },
+] as const;
+
+export interface ProjectDetails {
   title: string;
   description: string;
   status: string;
   visibility: string;
   required_skills: string[];
-  owner_id?: number;
+}
+
+export interface Project extends ProjectDetails {
+  id: number;
+  owner_id: number;
 }
 
 export interface Invitation {
@@ -25,83 +46,33 @@ export interface Invitation {
   created_at: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class ProjectService {
-  private baseUrl = 'http://localhost:8080/projects';
+  private http = inject(HttpClient);
+  private url = `${environment.apiUrl}/projects`;
 
-  constructor(private http: HttpClient) {}
-
-  getUserProjects(): Observable<{ projects: Project[] }> {
+  getUserProjects(): Observable<Project[]> {
     return this.http
-      .get<{ projects: Project[] }>(`${this.baseUrl}/user`, {
-        headers: this.getAuthHeaders(),
-      })
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] getUserProjects error:', error);
-          return of({ projects: [] });
-        })
-      );
+      .get<{ projects: Project[] }>(`${this.url}/user`)
+      .pipe(map((response) => response.projects));
   }
 
-  getAllProjects(): Observable<{ projects: Project[] }> {
-    return this.http
-      .get<{ projects: Project[] }>(`${this.baseUrl}`, {
-        headers: this.getAuthHeaders(),
-      })
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] getAllProjects error:', error);
-          return of({ projects: [] });
-        })
-      );
+  getProjectById(id: number): Observable<Project> {
+    return this.http.get<Project>(`${this.url}/${id}`);
   }
 
-  getProjectById(id: number): Observable<Project | null> {
-    return this.http
-      .get<Project>(`${this.baseUrl}/${id}`, {
-        headers: this.getAuthHeaders(),
-      })
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] getProjectById error:', error);
-          return of(null);
-        })
-      );
+  createProject(project: ProjectDetails): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(this.url, project);
   }
 
-  createProject(projectData: Project): Observable<any> {
-    return this.http
-      .post<any>(`${this.baseUrl}`, projectData, {
-        headers: this.getAuthHeaders(),
-      })
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] createProject error:', error);
-          return of({ error: 'Failed to create project' });
-        })
-      );
+  updateProject(id: number, project: ProjectDetails): Observable<Project> {
+    return this.http.put<Project>(`${this.url}/${id}`, project);
   }
 
-  updateProject(id: number, project: Project): Observable<Project> {
-    return this.http.put<Project>(`${this.baseUrl}/${id}`, project, {
-      headers: this.getAuthHeaders(),
-    });
-  }
-
-  getInvitations(): Observable<{ invitations: Invitation[] }> {
+  getInvitations(): Observable<Invitation[]> {
     return this.http
-      .get<{ invitations: Invitation[] }>(`${this.baseUrl}/invitations`, {
-        headers: this.getAuthHeaders(),
-      })
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] getInvitations error:', error);
-          return of({ invitations: [] });
-        })
-      );
+      .get<{ invitations: Invitation[] }>(`${this.url}/invitations`)
+      .pipe(map((response) => response.invitations));
   }
 
   inviteCollaborator(
@@ -109,18 +80,10 @@ export class ProjectService {
     email: string,
     role: string
   ): Observable<{ message: string }> {
-    return this.http
-      .post<{ message: string }>(
-        `${this.baseUrl}/${projectId}/collaborators`,
-        { email, role },
-        { headers: this.getAuthHeaders() }
-      )
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] inviteCollaborator error:', error);
-          return of({ message: 'Failed to send invitation' });
-        })
-      );
+    return this.http.post<{ message: string }>(
+      `${this.url}/${projectId}/collaborators`,
+      { email, role }
+    );
   }
 
   respondToInvitation(
@@ -128,25 +91,9 @@ export class ProjectService {
     invitationId: number,
     action: 'accept' | 'reject'
   ): Observable<{ message: string }> {
-    return this.http
-      .post<{ message: string }>(
-        `${this.baseUrl}/${projectId}/collaborators/invitations/${invitationId}/${action}`,
-        {},
-        { headers: this.getAuthHeaders() }
-      )
-      .pipe(
-        catchError((error) => {
-          console.error('[ProjectService] respondToInvitation error:', error);
-          return of({ message: 'Failed to respond to invitation' });
-        })
-      );
-  }
-
-  private getAuthHeaders(): HttpHeaders {
-    const token = sessionStorage.getItem('token') || '';
-    return new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    });
+    return this.http.post<{ message: string }>(
+      `${this.url}/${projectId}/collaborators/invitations/${invitationId}/${action}`,
+      {}
+    );
   }
 }

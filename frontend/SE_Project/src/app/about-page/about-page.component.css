@@ -132,7 +132,7 @@
     border-top-right-radius: 8px;
 }
 
-.cta .btn {
+.cta__link {
     display: inline-block;
     margin-top: 1rem;
     padding: 0.75rem 1.5rem;

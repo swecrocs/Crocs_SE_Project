@@ -1,94 +1,83 @@
-import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-
-import { HeaderComponent } from '../header/header.component';
+import { apiErrorMessage } from '../core/api-error';
+import { retryAfterLogin } from '../core/retry-after-login';
+import { SessionService } from '../core/session.service';
+import { ProfileService } from '../services/profile.service';
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [HeaderComponent, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './edit-profile.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./edit-profile.component.css'],
+  styleUrl: './edit-profile.component.css',
 })
-export class ProfileComponent implements OnInit {
-  profileForm!: FormGroup;
+export class ProfileComponent {
+  private profileService = inject(ProfileService);
+  private snackBar = inject(MatSnackBar);
+  private userId = inject(SessionService).userId;
 
-  userId = sessionStorage.getItem('userId') || '';
+  email = signal('');
+  loading = signal(true);
+  saving = signal(false);
+  submitted = signal(false);
+  error = signal<string | null>(null);
 
-  successMessage = signal<string>('');
-  errorMessage = signal<string>('');
+  // Holds every field, since saving a profile replaces all of it
+  form = inject(NonNullableFormBuilder).group({
+    full_name: ['', [Validators.required, Validators.pattern(/\S/)]],
+    affiliation: [''],
+    role: [''],
+    location: [''],
+    skills: [''],
+    github: [''],
+    bio: [''],
+    projects: [''],
+  });
 
-  constructor(
-    private fb: FormBuilder,
-    private http: HttpClient,
-    private router: Router
-  ) {}
+  constructor() {
+    this.load();
+    retryAfterLogin(this.error, () => this.load());
+  }
 
-  ngOnInit(): void {
-    this.profileForm = this.fb.group({
-      full_name: ['', Validators.required],
-      affiliation: [''],
-      bio: [''],
-      email: [{ value: '', disabled: true }],
+  load() {
+    const userId = this.userId();
+    if (userId === null) return;
+
+    this.loading.set(true);
+    this.error.set(null);
+    this.profileService.get(userId).subscribe({
+      next: (profile) => {
+        this.form.patchValue(profile);
+        this.email.set(profile.email ?? '');
+        this.loading.set(false);
+      },
+      error: (error) => {
+        this.error.set(apiErrorMessage(error, "Couldn't load your profile."));
+        this.loading.set(false);
+      },
     });
-
-    this.getProfile();
   }
 
-  getProfile() {
-    this.http
-      .get<any>(`http://localhost:8080/users/${this.userId}/profile`)
-      .subscribe({
-        next: (data) => {
-          this.profileForm.patchValue({
-            full_name: data.full_name || '',
-            affiliation: data.affiliation || '',
-            bio: data.bio || '',
-            email: data.email || '',
-          });
-        },
-        error: (err) => {
-          console.error('Error fetching profile:', err);
-          this.errorMessage.set('Failed to load profile. Please try again.');
-        },
-      });
-  }
+  save() {
+    const userId = this.userId();
+    this.submitted.set(true);
+    if (this.form.invalid || userId === null) return;
 
-  onSubmit() {
-    if (this.profileForm.valid) {
-      const body = {
-        full_name: this.profileForm.value.full_name,
-        affiliation: this.profileForm.value.affiliation,
-        bio: this.profileForm.value.bio,
-      };
-
-      this.http
-        .put<any>(`http://localhost:8080/users/${this.userId}/profile`, body)
-        .subscribe({
-          next: (res) => {
-            console.log('Profile updated:', res);
-            this.successMessage.set(res.message || 'Profile updated!');
-            this.errorMessage.set('');
-          },
-          error: (err) => {
-            console.error('Error updating profile:', err);
-            this.errorMessage.set(
-              'Failed to update profile. Please try again.'
-            );
-            this.successMessage.set('');
-          },
-        });
-    } else {
-      this.errorMessage.set('Please fill all required fields.');
-    }
+    this.saving.set(true);
+    this.profileService.update(userId, this.form.getRawValue()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.snackBar.open('Profile saved.', 'Close');
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.snackBar.open(
+          apiErrorMessage(error, "Couldn't save your profile."),
+          'Close'
+        );
+      },
+    });
   }
 }

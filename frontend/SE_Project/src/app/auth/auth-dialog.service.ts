@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, UrlTree } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { gridDialog } from '../ui/dialog';
 import { AuthDialogComponent } from './auth-dialog.component';
 
 export type AuthView = 'login' | 'signup';
@@ -37,9 +38,16 @@ export class AuthDialogService {
   }
 
   open(view: AuthView, options: AuthDialogOptions = {}) {
-    this.options = options;
-    this.message.set(options.message ?? null);
+    this.setOptions(options);
     this.setUrl(view);
+  }
+
+  // for route guards: stay on the current page and open the login form over it
+  redirectToLogin(options: AuthDialogOptions): UrlTree {
+    this.setOptions(options);
+    const url = this.router.parseUrl(this.router.url);
+    url.queryParams = { ...url.queryParams, auth: 'login' };
+    return url;
   }
 
   switchTo(view: AuthView) {
@@ -56,6 +64,11 @@ export class AuthDialogService {
       this.setUrl(null, true);
     }
     afterLogin?.();
+  }
+
+  private setOptions(options: AuthDialogOptions) {
+    this.options = options;
+    this.message.set(options.message ?? null);
   }
 
   private setUrl(auth: AuthView | null, replaceUrl = false) {
@@ -77,14 +90,8 @@ export class AuthDialogService {
     if (this.dialogRef) return;
 
     const ref = this.dialog.open(AuthDialogComponent, {
-      panelClass: 'auth-dialog-panel',
-      backdropClass: 'auth-dialog-backdrop',
-      ariaLabelledBy: 'auth-title',
+      ...gridDialog('auth-title'),
       autoFocus: 'input',
-      width: '440px',
-      maxWidth: '92vw',
-      enterAnimationDuration: '280ms',
-      exitAnimationDuration: '180ms',
     });
     this.dialogRef = ref;
     ref.beforeClosed().subscribe(() => {

@@ -1,0 +1,23 @@
+.invitations {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+
+.invitation {
+  padding: 18px;
+  border-radius: 16px;
+  background: #f4f0e8;
+}
+
+.invitation__title {
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.invitation__details {
+  margin: 4px 0 14px;
+  color: #475569;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}

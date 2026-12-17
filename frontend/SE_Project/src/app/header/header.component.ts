@@ -1,88 +1,57 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthDialogService } from '../auth/auth-dialog.service';
-import { InvitationsModalComponent } from '../invitations-modal/invitations-modal.component';
+import { SessionService } from '../core/session.service';
+import { InvitationsDialogComponent } from '../invitations/invitations-dialog.component';
+import { gridDialog } from '../ui/dialog';
 
 @Component({
   selector: 'app-header',
-  standalone: true,
-  imports: [InvitationsModalComponent],
+  imports: [MatMenuModule, RouterLink, RouterLinkActive],
   templateUrl: './header.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./header.component.css'],
+  styleUrl: './header.component.css',
 })
 export class HeaderComponent {
-  // controls the profile dropdown
-  dropdownOpen = signal(false);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private session = inject(SessionService);
+  private authDialog = inject(AuthDialogService);
 
-  // controls whether the invitations modal is shown
-  showInvitationsModal = signal(false);
+  isLoggedIn = this.session.isLoggedIn;
 
-  constructor(
-    private router: Router,
-    private authDialog: AuthDialogService
-  ) {}
-
-  isLoggedIn(): boolean {
-    return !!sessionStorage.getItem('token');
-  }
-
-  goHome() {
-    this.router.navigate(['/']);
-  }
-
-  goToLogin() {
+  logIn() {
     this.authDialog.open('login');
   }
 
-  goToSignup() {
+  signUp() {
     this.authDialog.open('signup');
   }
 
-  goToProfile() {
-    this.router.navigate(['/edit-profile']);
-  }
-
-  goToProjects() {
-    if (!this.isLoggedIn()) {
-      this.authDialog.open('login', {
-        message: 'Log in or sign up first to see your projects.',
-        returnUrl: '/projects',
-      });
-    } else {
-      this.router.navigate(['/projects']);
-    }
-  }
-
-  // called when “Invitations” is clicked in the nav
-  goToInvitations() {
-    if (!this.isLoggedIn()) {
-      this.authDialog.open('login', {
-        message: 'Log in or sign up first to see your invitations.',
-        afterLogin: () => this.showInvitationsModal.set(true),
-      });
-    } else {
-      this.showInvitationsModal.set(true);
-    }
-  }
-
-  goToAbout() {
-    this.router.navigate(['/about']);
-  }
-
-  // hide the invitations modal
-  hideInvitationsModal() {
-    this.showInvitationsModal.set(false);
-  }
-
-  logout() {
-    sessionStorage.clear();
-    this.dropdownOpen.set(false);
+  logOut() {
+    this.session.end();
     this.router.navigate(['/']);
   }
 
-  toggleDropdown() {
-    this.dropdownOpen.set(!this.dropdownOpen());
+  openInvitations() {
+    if (!this.isLoggedIn()) {
+      this.authDialog.open('login', {
+        message: 'Log in or sign up first to see your invitations.',
+        afterLogin: () => this.openInvitations(),
+      });
+      return;
+    }
+
+    this.dialog
+      .open<InvitationsDialogComponent, void, number>(
+        InvitationsDialogComponent,
+        gridDialog('invitations-title', '480px')
+      )
+      .afterClosed()
+      .subscribe((projectId) => {
+        if (projectId) this.router.navigate(['/projects', projectId]);
+      });
   }
 }

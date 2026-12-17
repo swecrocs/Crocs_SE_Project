@@ -1,61 +1,54 @@
 <header class="header">
-  <div class="container">
-    <div class="header__logo" (click)="goHome()">
-      <img
-        src="/assets/icons/The Grid Icon.svg"
-        alt="The Grid Logo"
-        class="header__logo-img"
-        />
-        <h2 class="header__title">The Grid</h2>
-      </div>
+  <div class="header__inner">
+    <a routerLink="/" class="header__logo">
+      <img src="assets/icons/The Grid Icon.svg" alt="" class="header__logo-img" />
+      <span class="header__title">The Grid</span>
+    </a>
 
-      <nav class="header__nav">
-        <ul class="header__menu">
-          <li class="header__menu-item">
-            <a (click)="goToAbout()">About</a>
-          </li>
-          <li class="header__menu-item">
-            <a (click)="goToProjects()">Projects</a>
-          </li>
-          <li class="header__menu-item">
-            <a (click)="goToInvitations()">Invitations</a>
-          </li>
-        </ul>
-      </nav>
+    <nav class="header__nav" aria-label="Main">
+      <ul class="header__menu">
+        <li>
+          <a routerLink="/about" routerLinkActive="active" class="header__link">
+            About
+          </a>
+        </li>
+        <li>
+          <a routerLink="/projects" routerLinkActive="active" class="header__link">
+            Projects
+          </a>
+        </li>
+        <li>
+          <button type="button" class="header__link" (click)="openInvitations()">
+            Invitations
+          </button>
+        </li>
+      </ul>
+    </nav>
 
+    @if (isLoggedIn()) {
+      <button
+        type="button"
+        class="header__profile"
+        [matMenuTriggerFor]="profileMenu"
+        aria-label="Your account"
+      >
+        <img src="assets/icons/user-icon.png" alt="" />
+      </button>
+      <mat-menu #profileMenu="matMenu" xPosition="before">
+        <a mat-menu-item routerLink="/edit-profile">Edit profile</a>
+        <button type="button" mat-menu-item (click)="logOut()">Log out</button>
+      </mat-menu>
+    } @else {
       <div class="header__auth">
-        @if (!isLoggedIn()) {
-          <button class="header__btn header__btn--login" (click)="goToLogin()">
-            LOG IN
-          </button>
-          <button class="header__btn header__btn--signup" (click)="goToSignup()">
-            SIGN UP
-          </button>
-        }
-
-        @if (isLoggedIn()) {
-          <div class="header__profile-dropdown">
-            <button class="profile-btn" (click)="toggleDropdown()">
-              <img
-                src="/assets/icons/user-icon.png"
-                alt="User Profile"
-                class="profile-img"
-                />
-              </button>
-              @if (dropdownOpen()) {
-                <div class="dropdown-menu">
-                  <a class="dropdown-item" (click)="goToProfile()">Edit Profile</a>
-                  <a class="dropdown-item" (click)="logout()">Logout</a>
-                </div>
-              }
-            </div>
-          }
-        </div>
+        <button type="button" class="header__btn" (click)="logIn()">Log in</button>
+        <button
+          type="button"
+          class="header__btn header__btn--primary"
+          (click)="signUp()"
+        >
+          Sign up
+        </button>
       </div>
-    </header>
-
-    @if (showInvitationsModal()) {
-      <app-invitations-modal
-        (close)="hideInvitationsModal()"
-      ></app-invitations-modal>
     }
+  </div>
+</header>

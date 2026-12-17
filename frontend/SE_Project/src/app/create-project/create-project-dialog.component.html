@@ -1,0 +1,78 @@
+<app-dialog-header
+  titleId="create-title"
+  title="New project"
+  subtitle="You can change all of this later."
+/>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="form grid-dialog__body">
+  <div class="form__group">
+    <label for="create-project-title">Title</label>
+    <input
+      id="create-project-title"
+      type="text"
+      formControlName="title"
+      class="form__input"
+    />
+    @if (submitted() && form.controls.title.invalid) {
+      <p class="form__error">Enter a title of up to 200 characters.</p>
+    }
+  </div>
+
+  <div class="form__group">
+    <label for="create-description">
+      Description <span class="form__hint">(optional)</span>
+    </label>
+    <textarea
+      id="create-description"
+      formControlName="description"
+      class="form__input"
+    ></textarea>
+    @if (submitted() && form.controls.description.invalid) {
+      <p class="form__error">Keep it under 5,000 characters.</p>
+    }
+  </div>
+
+  <div class="form__group">
+    <label for="create-skills">
+      Skills needed <span class="form__hint">(separate with commas)</span>
+    </label>
+    <input
+      id="create-skills"
+      type="text"
+      formControlName="skills"
+      placeholder="Python, statistics"
+      class="form__input"
+    />
+  </div>
+
+  <div class="form__row">
+    <div class="form__group">
+      <label for="create-status">Status</label>
+      <select id="create-status" formControlName="status" class="form__input">
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">{{ status.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="form__group">
+      <label for="create-visibility">Visibility</label>
+      <select
+        id="create-visibility"
+        formControlName="visibility"
+        class="form__input"
+      >
+        @for (visibility of visibilities; track visibility.value) {
+          <option [value]="visibility.value">{{ visibility.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="form__error" role="alert">{{ error() }}</p>
+  }
+
+  <button type="submit" class="btn" [disabled]="loading()">
+    {{ loading() ? 'Creating…' : 'Create project' }}
+  </button>
+</form>

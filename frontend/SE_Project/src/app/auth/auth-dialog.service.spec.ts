@@ -3,6 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { AppComponent } from '../app.component';
 import { routes } from '../app.routes';
+import { SessionService } from '../core/session.service';
 import { AuthDialogService } from './auth-dialog.service';
 
 describe('AuthDialogService', () => {
@@ -57,6 +58,7 @@ describe('AuthDialogService', () => {
 
   it('should continue to the requested page after logging in', async () => {
     const afterLogin = vi.fn();
+    TestBed.inject(SessionService).start({ token: 'token', userId: 1 });
     authDialog.open('login', { returnUrl: '/edit-profile', afterLogin });
     await settle();
     expect(afterLogin).not.toHaveBeenCalled();
@@ -78,6 +80,16 @@ describe('AuthDialogService', () => {
 
     authDialog.open('login');
     expect(authDialog.message()).toBeNull();
+
+    await router.navigateByUrl('/about');
+    await settle();
+  });
+
+  it('should keep logged-out users where they are when a page needs a login', async () => {
+    await router.navigateByUrl('/projects');
+    await settle();
+    expect(router.url).toBe('/about?auth=login');
+    expect(authDialog.message()).toContain('your projects');
 
     await router.navigateByUrl('/about');
     await settle();

@@ -1,0 +1,50 @@
+<app-dialog-header
+  titleId="invitations-title"
+  title="Invitations"
+  subtitle="Projects other researchers asked you to join."
+/>
+
+<div class="grid-dialog__body">
+  @if (loading()) {
+    <p class="notice" role="status">Loading your invitations…</p>
+  } @else if (error()) {
+    <div class="notice" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--secondary" (click)="load()">
+        Try again
+      </button>
+    </div>
+  } @else {
+    <ul class="invitations">
+      @for (invitation of invitations(); track invitation.id) {
+        <li class="invitation">
+          <h3 class="invitation__title">{{ invitation.project_title }}</h3>
+          <p class="invitation__details">
+            {{ invitation.inviter_name }} invited you as
+            <strong>{{ invitation.role }}</strong>
+          </p>
+          <div class="form__actions">
+            <button
+              type="button"
+              class="btn"
+              [disabled]="answering() === invitation.id"
+              (click)="answer(invitation, 'accept')"
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              class="btn btn--secondary"
+              [disabled]="answering() === invitation.id"
+              (click)="answer(invitation, 'reject')"
+            >
+              Decline
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="notice">You have no pending invitations.</li>
+      }
+    </ul>
+  }
+</div>

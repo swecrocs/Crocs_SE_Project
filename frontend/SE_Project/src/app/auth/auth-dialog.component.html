@@ -1,26 +1,14 @@
-<header class="auth__header">
-  <img
-    src="assets/icons/The Grid Icon Outlined.svg"
-    alt=""
-    class="auth__symbol"
-  />
-  <button type="button" class="auth__close" matDialogClose aria-label="Close">
-    ✕
-  </button>
-  <img src="assets/icons/The Grid Icon.svg" alt="" class="auth__logo" />
-  <h2 id="auth-title" class="auth__title">
-    {{ view() === 'signup' ? 'Join The Grid' : 'Welcome back' }}
-  </h2>
-  <p class="auth__subtitle">
-    {{
-      view() === 'signup'
-        ? 'Create an account to find collaborators.'
-        : 'Log in to pick up where you left off.'
-    }}
-  </p>
-</header>
+<app-dialog-header
+  titleId="auth-title"
+  [title]="isSignup() ? 'Join The Grid' : 'Welcome back'"
+  [subtitle]="
+    isSignup()
+      ? 'Create an account to find collaborators.'
+      : 'Log in to pick up where you left off.'
+  "
+/>
 
-<div class="auth__body">
+<div class="grid-dialog__body">
   @if (message()) {
     <p class="auth__message" role="status">
       <mat-icon aria-hidden="true">lock</mat-icon>
@@ -28,7 +16,7 @@
     </p>
   }
 
-  @if (view() === 'signup') {
+  @if (isSignup()) {
     <app-registration animate.enter="auth__form--enter" />
   } @else {
     <app-login animate.enter="auth__form--enter" />

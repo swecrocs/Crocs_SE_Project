@@ -10,7 +10,17 @@ html {
       primary: mat.$azure-palette,
       tertiary: mat.$blue-palette,
     ),
-    typography: Roboto,
+    typography: 'Funnel Sans',
     density: 0,
+  ));
+
+  // the site's navy and beige for Material's menus, chips and messages
+  @include mat.theme-overrides((
+    primary: #1e293b,
+    on-surface: #1e293b,
+    surface-container: #ffffff,
+    inverse-surface: #1e293b,
+    inverse-on-surface: #ffffff,
+    inverse-primary: #e1d9c9,
   ));
 }
