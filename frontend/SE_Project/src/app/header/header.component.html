@@ -5,54 +5,57 @@
         src="/assets/icons/The Grid Icon.svg"
         alt="The Grid Logo"
         class="header__logo-img"
-      />
-      <h2 class="header__title">The Grid</h2>
-    </div>
+        />
+        <h2 class="header__title">The Grid</h2>
+      </div>
 
-    <nav class="header__nav">
-      <ul class="header__menu">
-        <li class="header__menu-item">
-          <a (click)="goToAbout()">About</a>
-        </li>
-        <li class="header__menu-item">
-          <a (click)="goToProjects()">Projects</a>
-        </li>
-        <li class="header__menu-item">
-          <a (click)="goToInvitations()">Invitations</a>
-        </li>
-      </ul>
-    </nav>
+      <nav class="header__nav">
+        <ul class="header__menu">
+          <li class="header__menu-item">
+            <a (click)="goToAbout()">About</a>
+          </li>
+          <li class="header__menu-item">
+            <a (click)="goToProjects()">Projects</a>
+          </li>
+          <li class="header__menu-item">
+            <a (click)="goToInvitations()">Invitations</a>
+          </li>
+        </ul>
+      </nav>
 
-    <div class="header__auth">
-      <ng-container *ngIf="!isLoggedIn()">
-        <button class="header__btn header__btn--login" (click)="goToLogin()">
-          LOG IN
-        </button>
-        <button class="header__btn header__btn--signup" (click)="goToSignup()">
-          SIGN UP
-        </button>
-      </ng-container>
-
-      <ng-container *ngIf="isLoggedIn()">
-        <div class="header__profile-dropdown">
-          <button class="profile-btn" (click)="toggleDropdown()">
-            <img
-              src="/assets/icons/user-icon.png"
-              alt="User Profile"
-              class="profile-img"
-            />
+      <div class="header__auth">
+        @if (!isLoggedIn()) {
+          <button class="header__btn header__btn--login" (click)="goToLogin()">
+            LOG IN
           </button>
-          <div class="dropdown-menu" *ngIf="dropdownOpen()">
-            <a class="dropdown-item" (click)="goToProfile()">Edit Profile</a>
-            <a class="dropdown-item" (click)="logout()">Logout</a>
-          </div>
-        </div>
-      </ng-container>
-    </div>
-  </div>
-</header>
+          <button class="header__btn header__btn--signup" (click)="goToSignup()">
+            SIGN UP
+          </button>
+        }
 
-<app-invitations-modal
-  *ngIf="showInvitationsModal()"
-  (close)="hideInvitationsModal()"
-></app-invitations-modal>
+        @if (isLoggedIn()) {
+          <div class="header__profile-dropdown">
+            <button class="profile-btn" (click)="toggleDropdown()">
+              <img
+                src="/assets/icons/user-icon.png"
+                alt="User Profile"
+                class="profile-img"
+                />
+              </button>
+              @if (dropdownOpen()) {
+                <div class="dropdown-menu">
+                  <a class="dropdown-item" (click)="goToProfile()">Edit Profile</a>
+                  <a class="dropdown-item" (click)="logout()">Logout</a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (showInvitationsModal()) {
+      <app-invitations-modal
+        (close)="hideInvitationsModal()"
+      ></app-invitations-modal>
+    }

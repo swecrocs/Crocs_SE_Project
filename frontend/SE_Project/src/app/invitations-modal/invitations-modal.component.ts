@@ -1,13 +1,14 @@
-import { Component, OnInit, Output, EventEmitter, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, Output, EventEmitter, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatButtonModule } from '@angular/material/button';
 import { ProjectService, Invitation } from '../services/project.service';
 
 @Component({
   selector: 'app-invitations-modal',
   standalone: true,
-  imports: [CommonModule, MatButtonModule],
+  imports: [MatButtonModule],
   templateUrl: './invitations-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./invitations-modal.component.css'],
 })
 export class InvitationsModalComponent implements OnInit {

@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import {
   FormBuilder,
   FormGroup,
@@ -27,7 +27,6 @@ import { InviteCollaboratorModalComponent } from '../invite-collaborator-modal/i
   selector: 'app-project_editor',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -36,9 +35,10 @@ import { InviteCollaboratorModalComponent } from '../invite-collaborator-modal/i
     HeaderComponent,
     MatChipsModule,
     MatSelectModule,
-    InviteCollaboratorModalComponent,
-  ],
+    InviteCollaboratorModalComponent
+],
   templateUrl: './projectEditor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./projectEditor.component.css'],
 })
 export class ProjectEditorComponent {

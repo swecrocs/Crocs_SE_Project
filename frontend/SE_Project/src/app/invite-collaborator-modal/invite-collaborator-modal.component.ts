@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import {
   FormBuilder,
   FormGroup,
@@ -12,8 +12,9 @@ import { ProjectService } from '../services/project.service';
 @Component({
   selector: 'app-invite-collaborator-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule],
+  imports: [ReactiveFormsModule, MatButtonModule],
   templateUrl: './invite-collaborator-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./invite-collaborator-modal.component.css'],
 })
 export class InviteCollaboratorModalComponent implements OnInit {

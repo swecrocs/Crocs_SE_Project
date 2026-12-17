@@ -1,8 +1,9 @@
+import { provideZoneChangeDetection } from "@angular/core";
 // main.ts
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpRequest, HttpHandlerFn, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -25,7 +26,7 @@ function authInterceptor() {
 bootstrapApplication(AppComponent, {
   ...appConfig,
   providers: [
-    ...(appConfig.providers || []),
-    provideHttpClient(withInterceptors([authInterceptor()])),
+    provideZoneChangeDetection(),...(appConfig.providers || []),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor()])),
   ],
 }).catch((err) => console.error(err));

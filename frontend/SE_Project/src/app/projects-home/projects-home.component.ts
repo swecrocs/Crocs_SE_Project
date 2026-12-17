@@ -1,5 +1,5 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { Router } from '@angular/router';
 import { Project, ProjectService } from '../services/project.service';
 import { HeaderComponent } from '../header/header.component';
@@ -13,8 +13,9 @@ import {
 @Component({
   selector: 'app-projects-home',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, ReactiveFormsModule],
+  imports: [HeaderComponent, ReactiveFormsModule],
   templateUrl: './projects-home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./projects-home.component.css'],
 })
 export class ProjectsHomeComponent implements OnInit {

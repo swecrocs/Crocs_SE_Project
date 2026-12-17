@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { HeaderComponent } from "../header/header.component";
 import {MatIconModule} from '@angular/material/icon';
 
@@ -7,6 +7,7 @@ import {MatIconModule} from '@angular/material/icon';
   standalone: true,
   imports: [HeaderComponent, MatIconModule],
   templateUrl: './about-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./about-page.component.css'],
 })
 

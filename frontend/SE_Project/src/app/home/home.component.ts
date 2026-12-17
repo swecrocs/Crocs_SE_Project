@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { HeaderComponent } from '../header/header.component';
 
 @Component({
@@ -8,7 +8,8 @@ import { HeaderComponent } from '../header/header.component';
   standalone: true,
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  imports: [CommonModule, HeaderComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HeaderComponent],
 })
 export class HomeComponent {
   isLoggedIn = signal<boolean>(!!localStorage.getItem('token'));

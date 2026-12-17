@@ -7,12 +7,13 @@
     <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
       <label>Email <span class="required">*</span></label>
       <input formControlName="email" type="email" />
-      <div
-        class="error"
-        *ngIf="form.get('email')?.touched && form.get('email')?.invalid"
-      >
-        Valid email is required.
-      </div>
+      @if (form.get('email')?.touched && form.get('email')?.invalid) {
+        <div
+          class="error"
+          >
+          Valid email is required.
+        </div>
+      }
 
       <label>Role <span class="required">*</span></label>
       <select formControlName="role">
@@ -27,8 +28,12 @@
         </button>
       </div>
 
-      <p class="error" *ngIf="error">{{ error }}</p>
-      <p class="success" *ngIf="success">{{ success }}</p>
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+      @if (success) {
+        <p class="success">{{ success }}</p>
+      }
     </form>
   </div>
 </div>
