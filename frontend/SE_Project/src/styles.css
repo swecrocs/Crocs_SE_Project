@@ -42,6 +42,12 @@ html,
 body {
   height: 100%;
 }
+
+/* Always reserve the scrollbar. Otherwise a pop-up locking the scroll changes the width
+   that vw units are based on, and the text behind it visibly resizes. */
+html {
+  overflow-y: scroll;
+}
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
