@@ -104,6 +104,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/controllers.ErrorResponse"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -115,7 +121,7 @@ const docTemplate = `{
         },
         "/projects": {
             "get": {
-                "description": "Retrieves a list of all research projects",
+                "description": "Retrieves a list of all public research projects",
                 "consumes": [
                     "application/json"
                 ],
@@ -125,7 +131,7 @@ const docTemplate = `{
                 "tags": [
                     "Projects"
                 ],
-                "summary": "List all research projects",
+                "summary": "List public research projects",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -142,6 +148,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Creates a new research project and assigns the creator as an owner",
                 "consumes": [
                     "application/json"
@@ -160,7 +171,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/controllers.ProjectCreationRequest"
+                            "$ref": "#/definitions/controllers.ProjectRequest"
                         }
                     }
                 ],
@@ -188,6 +199,11 @@ const docTemplate = `{
         },
         "/projects/invitations": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Retrieves all pending invitations for the authenticated user",
                 "consumes": [
                     "application/json"
@@ -223,6 +239,11 @@ const docTemplate = `{
         },
         "/projects/user": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Retrieves a list of all projects where the user is either the owner or a collaborator",
                 "consumes": [
                     "application/json"
@@ -258,7 +279,7 @@ const docTemplate = `{
         },
         "/projects/{id}": {
             "get": {
-                "description": "Retrieves details of a specific research project by ID",
+                "description": "Retrieves details of a specific research project by ID. Private projects are only visible to their members.",
                 "consumes": [
                     "application/json"
                 ],
@@ -285,6 +306,86 @@ const docTemplate = `{
                             "$ref": "#/definitions/controllers.ProjectRetrievalResponse"
                         }
                     },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates a research project. Only its owner can do this.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Update research project",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Project ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Project attributes",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ProjectRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ProjectRetrievalResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -302,6 +403,11 @@ const docTemplate = `{
         },
         "/projects/{id}/collaborators": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Sends an invitation to a user to collaborate on a project",
                 "consumes": [
                     "application/json"
@@ -373,6 +479,11 @@ const docTemplate = `{
         },
         "/projects/{id}/collaborators/invitations/{invitationId}/{action}": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Allows a user to accept or reject a collaboration invitation",
                 "consumes": [
                     "application/json"
@@ -438,6 +549,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/controllers.ErrorResponse"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -449,7 +566,12 @@ const docTemplate = `{
         },
         "/users/{id}/profile": {
             "get": {
-                "description": "Retrieve user profile information by user ID.",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve user profile information by user ID. The email is only included for your own profile.",
                 "consumes": [
                     "application/json"
                 ],
@@ -474,6 +596,18 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/controllers.ProfileRetrievalResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.ErrorResponse"
                         }
                     },
                     "404": {
@@ -581,7 +715,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "programmer",
-                        "editor"
+                        "editor",
+                        "researcher"
                     ]
                 }
             }
@@ -723,40 +858,6 @@ const docTemplate = `{
                 }
             }
         },
-        "controllers.ProjectCreationRequest": {
-            "type": "object",
-            "required": [
-                "title"
-            ],
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "required_skills": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "status": {
-                    "type": "string",
-                    "enum": [
-                        "open",
-                        "in-progress",
-                        "completed"
-                    ]
-                },
-                "title": {
-                    "type": "string"
-                },
-                "visibility": {
-                    "type": "string",
-                    "enum": [
-                        "private"
-                    ]
-                }
-            }
-        },
         "controllers.ProjectCreationResponse": {
             "type": "object",
             "properties": {
@@ -777,6 +878,44 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/controllers.ProjectRetrievalResponse"
                     }
+                }
+            }
+        },
+        "controllers.ProjectRequest": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "maxLength": 5000
+                },
+                "required_skills": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "in-progress",
+                        "completed"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "private",
+                        "public"
+                    ]
                 }
             }
         },
@@ -840,12 +979,19 @@ const docTemplate = `{
         },
         "controllers.UserRegistrationRequest": {
             "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
             "properties": {
                 "email": {
                     "type": "string"
                 },
                 "password": {
-                    "type": "string"
+                    "description": "bcrypt ignores everything past 72 bytes",
+                    "type": "string",
+                    "maxLength": 72,
+                    "minLength": 8
                 }
             }
         },
@@ -860,6 +1006,13 @@ const docTemplate = `{
                     "type": "integer"
                 }
             }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }`

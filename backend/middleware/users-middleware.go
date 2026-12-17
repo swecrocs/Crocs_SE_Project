@@ -3,7 +3,6 @@ package middleware
 import (
 	"backend/utils"
 	"net/http"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,15 +19,15 @@ func SameUserOnly() gin.HandlerFunc {
 		}
 
 		// Get requested user ID from URL
-		requestedUserID, err := strconv.ParseUint(c.Param("id"), 10, 32)
-		if err != nil {
+		requestedUserID, ok := utils.ParseIDParam(c, "id")
+		if !ok {
 			c.JSON(http.StatusBadRequest, AuthResponse{Error: "Invalid user ID"})
 			c.Abort()
 			return
 		}
 
 		// Check if authenticated user is requesting their own resource
-		if authUserID != uint(requestedUserID) {
+		if authUserID != requestedUserID {
 			c.JSON(http.StatusForbidden, AuthResponse{Error: "You can only modify your own profile"})
 			c.Abort()
 			return

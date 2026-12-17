@@ -2,6 +2,6 @@ package utils
 
 // Constants for context keys
 const (
-    UserIDKey = "userID"
-    UserEmailKey = "userEmail"
+	UserIDKey    = "userID"
+	UserEmailKey = "userEmail"
 )

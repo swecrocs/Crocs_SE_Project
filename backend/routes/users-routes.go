@@ -10,7 +10,7 @@ import (
 func UsersRoutes(router *gin.Engine) {
 	users := router.Group("/users")
 	{
-		users.GET("/:id/profile", controllers.RetrieveUserProfile)
+		users.GET("/:id/profile", middleware.AuthRequired(), controllers.RetrieveUserProfile)
 		users.PUT("/:id/profile", middleware.AuthRequired(), middleware.SameUserOnly(), controllers.EditUserProfile)
 	}
 }

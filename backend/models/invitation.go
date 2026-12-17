@@ -16,6 +16,7 @@ const (
 
 	CollaboratorRoleProgrammer CollaboratorRole = "programmer"
 	CollaboratorRoleEditor     CollaboratorRole = "editor"
+	CollaboratorRoleResearcher CollaboratorRole = "researcher"
 	CollaboratorRoleOwner      CollaboratorRole = "owner"
 )
 

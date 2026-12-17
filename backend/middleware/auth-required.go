@@ -35,7 +35,7 @@ func AuthRequired() gin.HandlerFunc {
 		// Parse and validate the token
 		tokenString := parts[1]
 		claims, err := utils.ParseJWT(tokenString)
-		
+
 		if err != nil {
 			c.JSON(http.StatusUnauthorized, AuthResponse{Error: "Invalid or expired token"})
 			c.Abort()
@@ -45,7 +45,22 @@ func AuthRequired() gin.HandlerFunc {
 		// Set user information in context
 		c.Set(utils.UserIDKey, claims.UserID)
 		c.Set(utils.UserEmailKey, claims.Email)
-		
+
+		c.Next()
+	}
+}
+
+// OptionalAuth identifies the user when a valid token is sent, but lets everyone through.
+// For pages that are public, with more to see when logged in.
+func OptionalAuth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token, found := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
+		if found {
+			if claims, err := utils.ParseJWT(token); err == nil {
+				c.Set(utils.UserIDKey, claims.UserID)
+				c.Set(utils.UserEmailKey, claims.Email)
+			}
+		}
 		c.Next()
 	}
 }

@@ -8,6 +8,7 @@ definitions:
         enum:
         - programmer
         - editor
+        - researcher
         type: string
     required:
     - email
@@ -102,29 +103,6 @@ definitions:
       user_id:
         type: integer
     type: object
-  controllers.ProjectCreationRequest:
-    properties:
-      description:
-        type: string
-      required_skills:
-        items:
-          type: string
-        type: array
-      status:
-        enum:
-        - open
-        - in-progress
-        - completed
-        type: string
-      title:
-        type: string
-      visibility:
-        enum:
-        - private
-        type: string
-    required:
-    - title
-    type: object
   controllers.ProjectCreationResponse:
     properties:
       id:
@@ -139,6 +117,33 @@ definitions:
         items:
           $ref: '#/definitions/controllers.ProjectRetrievalResponse'
         type: array
+    type: object
+  controllers.ProjectRequest:
+    properties:
+      description:
+        maxLength: 5000
+        type: string
+      required_skills:
+        items:
+          type: string
+        maxItems: 50
+        type: array
+      status:
+        enum:
+        - open
+        - in-progress
+        - completed
+        type: string
+      title:
+        maxLength: 200
+        type: string
+      visibility:
+        enum:
+        - private
+        - public
+        type: string
+    required:
+    - title
     type: object
   controllers.ProjectRetrievalResponse:
     properties:
@@ -183,7 +188,13 @@ definitions:
       email:
         type: string
       password:
+        description: bcrypt ignores everything past 72 bytes
+        maxLength: 72
+        minLength: 8
         type: string
+    required:
+    - email
+    - password
     type: object
   controllers.UserRegistrationResponse:
     properties:
@@ -258,6 +269,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -269,7 +284,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Retrieves a list of all research projects
+      description: Retrieves a list of all public research projects
       produces:
       - application/json
       responses:
@@ -281,7 +296,7 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
-      summary: List all research projects
+      summary: List public research projects
       tags:
       - Projects
     post:
@@ -294,7 +309,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/controllers.ProjectCreationRequest'
+          $ref: '#/definitions/controllers.ProjectRequest'
       produces:
       - application/json
       responses:
@@ -310,6 +325,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create research project
       tags:
       - Projects
@@ -317,7 +334,8 @@ paths:
     get:
       consumes:
       - application/json
-      description: Retrieves details of a specific research project by ID
+      description: Retrieves details of a specific research project by ID. Private
+        projects are only visible to their members.
       parameters:
       - description: Project ID
         in: path
@@ -331,6 +349,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/controllers.ProjectRetrievalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
         "404":
           description: Not Found
           schema:
@@ -340,6 +362,54 @@ paths:
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
       summary: Get research project details
+      tags:
+      - Projects
+    put:
+      consumes:
+      - application/json
+      description: Updates a research project. Only its owner can do this.
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Project attributes
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ProjectRetrievalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update research project
       tags:
       - Projects
   /projects/{id}/collaborators:
@@ -386,6 +456,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Invite a collaborator to a project
       tags:
       - Projects
@@ -433,10 +505,16 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Accept or reject a project invitation
       tags:
       - Projects
@@ -460,6 +538,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: List pending invitations for the authenticated user
       tags:
       - Projects
@@ -484,6 +564,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: List projects the authenticated user is involved in
       tags:
       - Projects
@@ -491,7 +573,8 @@ paths:
     get:
       consumes:
       - application/json
-      description: Retrieve user profile information by user ID.
+      description: Retrieve user profile information by user ID. The email is only
+        included for your own profile.
       parameters:
       - description: User ID
         in: path
@@ -505,6 +588,14 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/controllers.ProfileRetrievalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
         "404":
           description: Not Found
           schema:
@@ -513,6 +604,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get user profile
       tags:
       - Users
@@ -564,4 +657,9 @@ paths:
       summary: Edit user profile
       tags:
       - Users
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

@@ -2,9 +2,15 @@ package utils
 
 import (
 	verifier "github.com/AfterShip/email-verifier"
+	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
-    "github.com/gin-gonic/gin"
 )
+
+// DummyPasswordHash matches no password. Comparing against it takes as long as a real check.
+var DummyPasswordHash = func() string {
+	hash, _ := bcrypt.GenerateFromPassword([]byte("no account uses this"), bcrypt.DefaultCost)
+	return string(hash)
+}()
 
 func IsEmailValid(email string) bool {
 	return verifier.IsAddressValid(email)
@@ -30,12 +36,12 @@ func InferUserID(c *gin.Context) uint {
 	if !exists {
 		return 0
 	}
-	
+
 	// Cast to uint
 	id, ok := userID.(uint)
 	if !ok {
 		return 0
 	}
-	
+
 	return id
 }

@@ -55,7 +55,7 @@ func TestRetrieveProject(t *testing.T) {
 		Title:       "Test Project",
 		Description: "Test Description",
 		OwnerID:     user.ID,
-		Visibility:  "private",
+		Visibility:  "public",
 		Status:      "open",
 	}
 	project.SetRequiredSkills([]string{"Go", "Testing"})
@@ -106,13 +106,13 @@ func TestRetrieveProject(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		// Assert response code
-		assert.Equal(t, http.StatusInternalServerError, w.Code)
+		assert.Equal(t, http.StatusBadRequest, w.Code)
 
 		// Parse error response
 		var response controllers.ErrorResponse
 		err := json.Unmarshal(w.Body.Bytes(), &response)
 		assert.NoError(t, err)
-		assert.Contains(t, response.Error, "Failed to fetch project")
+		assert.Contains(t, response.Error, "Invalid project ID")
 	})
 }
 
@@ -131,14 +131,14 @@ func TestListProjects(t *testing.T) {
 			Title:       "Project 1",
 			Description: "Description 1",
 			OwnerID:     user1.ID,
-			Visibility:  "private",
+			Visibility:  "public",
 			Status:      "open",
 		},
 		{
 			Title:       "Project 2",
 			Description: "Description 2",
 			OwnerID:     user2.ID,
-			Visibility:  "private",
+			Visibility:  "public",
 			Status:      "in-progress",
 		},
 	}

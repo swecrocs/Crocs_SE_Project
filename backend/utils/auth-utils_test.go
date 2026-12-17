@@ -19,18 +19,18 @@ func TestIsValidEmail(t *testing.T) {
 		{"\"quoted@name\"@example.com", true}, // Quoted local part
 
 		// ❌ Invalid email cases
-		{"plainaddress", false},                     // No @ symbol
-		{"@missingusername.com", false},             // Missing username
-		{"username@.com", false},                    // Invalid domain
-		{"username@com", false},                     // No TLD
-		{"username@domain..com", false},             // Double dot in domain
-		{"user name@example.com", false},            // Space in email
-		{"user@exam_ple.com", false},                // Underscore in domain
-		{"user@-example.com", false},                // Leading hyphen in domain
-		{"user@example-.com", false},                // Trailing hyphen in domain
-		{"user@.example.com", false},                // Leading dot in domain
-		{"user@invalid_domain.com", false},          // Underscore in domain name
-        {"user@example", false},                     // Missing domain extension
+		{"plainaddress", false},            // No @ symbol
+		{"@missingusername.com", false},    // Missing username
+		{"username@.com", false},           // Invalid domain
+		{"username@com", false},            // No TLD
+		{"username@domain..com", false},    // Double dot in domain
+		{"user name@example.com", false},   // Space in email
+		{"user@exam_ple.com", false},       // Underscore in domain
+		{"user@-example.com", false},       // Leading hyphen in domain
+		{"user@example-.com", false},       // Trailing hyphen in domain
+		{"user@.example.com", false},       // Leading dot in domain
+		{"user@invalid_domain.com", false}, // Underscore in domain name
+		{"user@example", false},            // Missing domain extension
 	}
 
 	for _, test := range tests {
