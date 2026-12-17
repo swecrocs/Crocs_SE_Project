@@ -1,14 +1,17 @@
 package utils
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
+	"log"
 	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v4"
 )
 
-// JWT secret key from environment variable with fallback
+// JWT secret key from environment variable, or a random one when it is not set
 var jwtKey = []byte(getJWTKey())
 
 // Claims structure for JWT
@@ -23,14 +26,18 @@ func GetJWTKey() []byte {
 	return jwtKey
 }
 
-// getJWTKey retrieves JWT key from environment or uses fallback
+// getJWTKey retrieves JWT key from environment. Without one it generates a random key,
+// so tokens can never be forged with a key published in the source code.
 func getJWTKey() string {
-	key := os.Getenv("JWT_SECRET")
-	if key == "" {
-		// Fallback for development - NEVER use this in production
-		return "dev-temporary-key-replace-in-production"
+	if key := os.Getenv("JWT_SECRET"); key != "" {
+		return key
 	}
-	return key
+	random := make([]byte, 32)
+	if _, err := rand.Read(random); err != nil {
+		log.Fatalf("could not generate a JWT key: %v", err)
+	}
+	log.Println("JWT_SECRET is not set: using a random key, so users must log in again after a restart")
+	return hex.EncodeToString(random)
 }
 
 // GenerateJWT creates a new JWT token for a user

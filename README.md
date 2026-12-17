@@ -17,8 +17,8 @@ This project is a research collaboration platform designed to help **graduate st
 Ensure you have the following installed:
 
 - **Git**
-- **Node.js & npm/yarn** (for frontend)
-- **Go** (for backend)
+- **Node.js 22.22.3+ or 24.15+ & npm** (for frontend)
+- **Go 1.26+** (for backend)
 
 #### 2. Clone the repository
 
@@ -57,6 +57,8 @@ cd Crocs_SE_Project
   ```bash
   go run main.go
   ```
+- Set a `JWT_SECRET` environment variable to a long random string wherever the backend is deployed. Without it, the server
+  generates a random key on each start and everyone has to log in again after a restart.
 - Need access to the backend API docs? Visit
   ```
   http://localhost:8080/swagger/index.html#/
