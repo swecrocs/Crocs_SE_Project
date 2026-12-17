@@ -25,6 +25,8 @@ export class LoginComponent {
 
   hide = signal(true);
   loading = signal(false);
+  // errors wait for the first submit, so leaving a field or closing the pop-up shows none
+  submitted = signal(false);
   errorMessage = signal<string | null>(null);
 
   form = new FormGroup({
@@ -34,10 +36,8 @@ export class LoginComponent {
 
   getFormValue() {
     this.errorMessage.set(null);
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+    this.submitted.set(true);
+    if (this.form.invalid) return;
 
     const { email, password } = this.form.value;
     this.loading.set(true);

@@ -8,7 +8,7 @@
       autocomplete="email"
       class="auth-form__input"
     />
-    @if (form.controls.email.invalid && form.controls.email.touched) {
+    @if (submitted() && form.controls.email.invalid) {
       <p class="auth-form__error">Please enter a valid email.</p>
     }
   </div>
@@ -32,7 +32,7 @@
         <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
     </div>
-    @if (form.controls.password.invalid && form.controls.password.touched) {
+    @if (submitted() && form.controls.password.invalid) {
       <p class="auth-form__error">Password is required.</p>
     }
   </div>
@@ -46,7 +46,7 @@
       autocomplete="new-password"
       class="auth-form__input"
     />
-    @if (form.controls.confirmPwd.invalid && form.controls.confirmPwd.touched) {
+    @if (submitted() && form.controls.confirmPwd.invalid) {
       <p class="auth-form__error">Please enter your password again.</p>
     }
   </div>

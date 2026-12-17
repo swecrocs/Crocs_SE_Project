@@ -21,6 +21,8 @@ export class RegistrationComponent {
 
   hide = signal(true);
   loading = signal(false);
+  // errors wait for the first submit, so leaving a field or closing the pop-up shows none
+  submitted = signal(false);
   errorMessage = signal<string | null>(null);
 
   form = new FormGroup({
@@ -31,10 +33,8 @@ export class RegistrationComponent {
 
   getFormValue() {
     this.errorMessage.set(null);
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+    this.submitted.set(true);
+    if (this.form.invalid) return;
 
     const value = this.form.value;
     if (!this.checkConfirmPwd(value)) {

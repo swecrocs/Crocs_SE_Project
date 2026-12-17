@@ -89,11 +89,19 @@ describe('RegistrationComponent', () => {
 
     it('should not submit an incomplete form', () => {
         vi.spyOn(accountService, 'register');
+        fixture.detectChanges();
+        const errors = () => fixture.nativeElement.querySelectorAll('.auth-form__error').length;
+
+        // leaving a field empty is not an error yet
+        component.form.markAllAsTouched();
+        fixture.detectChanges();
+        expect(errors()).toBe(0);
 
         component.getFormValue();
+        fixture.detectChanges();
 
         expect(accountService.register).not.toHaveBeenCalled();
-        expect(component.form.controls.email.touched).toBe(true);
+        expect(errors()).toBe(3);
     });
 
     it('should return true when passwords match', () => {
