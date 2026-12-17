@@ -8,8 +8,8 @@
     <nav class="header__nav" aria-label="Main">
       <ul class="header__menu">
         <li>
-          <a routerLink="/about" routerLinkActive="active" class="header__link">
-            About
+          <a routerLink="/explore" routerLinkActive="active" class="header__link">
+            Explore
           </a>
         </li>
         <li>
@@ -20,7 +20,17 @@
         <li>
           <button type="button" class="header__link" (click)="openInvitations()">
             Invitations
+            @if (pending()) {
+              <span class="header__badge">
+                {{ pending() }}<span class="cdk-visually-hidden"> waiting</span>
+              </span>
+            }
           </button>
+        </li>
+        <li>
+          <a routerLink="/about" routerLinkActive="active" class="header__link">
+            About
+          </a>
         </li>
       </ul>
     </nav>

@@ -1,4 +1,5 @@
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,21 +9,31 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { apiErrorMessage } from '../core/api-error';
-import { retryAfterLogin } from '../core/retry-after-login';
+import { reloadAfterLogin } from '../core/reload-after-login';
 import { SessionService } from '../core/session.service';
 import { InviteCollaboratorDialogComponent } from '../invite-collaborator/invite-collaborator-dialog.component';
+import { JoinProjectDialogComponent } from '../join-project/join-project-dialog.component';
 import {
   PROJECT_STATUSES,
   PROJECT_VISIBILITIES,
-  Project,
   ProjectService,
+  ProjectWithTeam,
+  roleLabel,
+  statusLabel,
 } from '../services/project.service';
 import { gridDialog } from '../ui/dialog';
 
 @Component({
   selector: 'app-project-editor',
-  imports: [MatChipsModule, MatIconModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    MatChipsModule,
+    MatIconModule,
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './projectEditor.component.html',
   styleUrl: './projectEditor.component.css',
 })
@@ -30,15 +41,20 @@ export class ProjectEditorComponent {
   private projectService = inject(ProjectService);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
-  private session = inject(SessionService);
+  private authDialog = inject(AuthDialogService);
   private projectId = 0;
 
   readonly statuses = PROJECT_STATUSES;
   readonly visibilities = PROJECT_VISIBILITIES;
   readonly separatorKeys = [ENTER, COMMA];
+  readonly statusLabel = statusLabel;
+  readonly roleLabel = roleLabel;
+  isLoggedIn = inject(SessionService).isLoggedIn;
 
-  project = signal<Project | null>(null);
-  isOwner = computed(() => this.project()?.owner_id === this.session.userId());
+  project = signal<ProjectWithTeam | null>(null);
+  // everyone else sees the details as a page instead of a form
+  isOwner = computed(() => this.project()?.membership === 'owner');
+  isMember = computed(() => this.isOwner() || this.project()?.membership === 'collaborator');
   skills = signal<string[]>([]);
   loading = signal(true);
   saving = signal(false);
@@ -53,7 +69,11 @@ export class ProjectEditorComponent {
   });
 
   constructor() {
-    retryAfterLogin(this.error, () => this.load());
+    // logging in can reveal a private project, or that the user is already part of this one
+    reloadAfterLogin(
+      () => !this.loading() && !this.isOwner(),
+      () => this.load()
+    );
     // the page is reused when going from one project to another, such as after joining one
     inject(ActivatedRoute)
       .paramMap.pipe(takeUntilDestroyed())
@@ -72,12 +92,6 @@ export class ProjectEditorComponent {
         this.project.set(project);
         this.form.patchValue(project);
         this.skills.set(project.required_skills);
-        // collaborators can read the details, but only the owner can change them
-        if (this.isOwner()) {
-          this.form.enable();
-        } else {
-          this.form.disable();
-        }
         this.loading.set(false);
       },
       error: (error) => {
@@ -123,6 +137,36 @@ export class ProjectEditorComponent {
 
   removeSkill(skill: string) {
     this.skills.update((skills) => skills.filter((item) => item !== skill));
+  }
+
+  logIn() {
+    this.authDialog.open('login');
+  }
+
+  join() {
+    if (!this.isLoggedIn()) {
+      this.authDialog.open('login', {
+        message: 'Log in or sign up first to join this project.',
+      });
+      return;
+    }
+
+    this.dialog
+      .open<JoinProjectDialogComponent, { projectId: number }, boolean>(
+        JoinProjectDialogComponent,
+        {
+          ...gridDialog('join-title'),
+          data: { projectId: this.projectId },
+        }
+      )
+      .afterClosed()
+      .subscribe((sent) => {
+        if (!sent) return;
+        this.project.update(
+          (project) => project && { ...project, membership: 'requested' }
+        );
+        this.snackBar.open('Request sent to the owner.', 'Close');
+      });
   }
 
   invite() {

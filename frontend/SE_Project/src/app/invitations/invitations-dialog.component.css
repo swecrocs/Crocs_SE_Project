@@ -4,10 +4,21 @@
   list-style: none;
 }
 
+.invitations + .invitations__heading {
+  margin-top: 26px;
+}
+
+.invitations__heading {
+  margin-bottom: 12px;
+  color: #1e293b;
+  font-size: 16px;
+}
+
 .invitation {
   padding: 18px;
   border-radius: 16px;
   background: #f4f0e8;
+  overflow-wrap: anywhere;
 }
 
 .invitation__title {
@@ -19,5 +30,35 @@
   margin: 4px 0 14px;
   color: #475569;
   font-size: 15px;
-  overflow-wrap: anywhere;
+}
+
+.invitation__message {
+  margin-bottom: 14px;
+  padding-left: 12px;
+  border-left: 3px solid #1e293b;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.invitation__facts {
+  margin-bottom: 16px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.invitation__facts div {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.invitation__facts dt {
+  flex: 0 0 80px;
+  font-weight: 600;
+}
+
+.invitation__facts a {
+  color: #1e293b;
 }

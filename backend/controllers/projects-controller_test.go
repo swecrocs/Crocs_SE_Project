@@ -29,9 +29,10 @@ func setupProjectsTest(t *testing.T) {
 	}
 
 	// Run migrations
-	database.DB.AutoMigrate(&models.User{}, &models.UserProfile{}, &models.Project{}, &models.Collaborator{}, &models.Invitation{})
+	database.DB.AutoMigrate(&models.User{}, &models.UserProfile{}, &models.Project{}, &models.Collaborator{}, &models.Invitation{}, &models.JoinRequest{})
 
 	// Clean up existing data - Note the order matters due to foreign key constraints
+	database.DB.Exec("DELETE FROM join_requests")
 	database.DB.Exec("DELETE FROM invitations")
 	database.DB.Exec("DELETE FROM collaborators")
 	database.DB.Exec("DELETE FROM projects")
@@ -39,7 +40,7 @@ func setupProjectsTest(t *testing.T) {
 	database.DB.Exec("DELETE FROM users")
 
 	// Reset auto-increment counters
-	database.DB.Exec("UPDATE sqlite_sequence SET seq = 0 WHERE name IN ('users', 'projects', 'collaborators', 'user_profiles', 'invitations')")
+	database.DB.Exec("UPDATE sqlite_sequence SET seq = 0 WHERE name IN ('users', 'projects', 'collaborators', 'user_profiles', 'invitations', 'join_requests')")
 }
 
 func TestRetrieveProject(t *testing.T) {

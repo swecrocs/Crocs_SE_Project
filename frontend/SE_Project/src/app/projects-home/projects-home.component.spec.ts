@@ -16,6 +16,7 @@ describe('ProjectsHomeComponent', () => {
     visibility: 'private',
     required_skills: ['Go'],
     owner_id: 1,
+    owner_name: 'Ada',
   };
 
   const render = (): string => {

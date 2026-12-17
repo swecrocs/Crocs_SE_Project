@@ -28,9 +28,66 @@
   outline: none;
 }
 
-.editor__skills {
+.details {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.details section {
+  width: 100%;
+}
+
+.details__title {
+  margin-bottom: 8px;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.details__text {
+  color: #334155;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.details__skills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.details__joined {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f0e8;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.team {
+  list-style: none;
+}
+
+.team__member {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e8e2d6;
+}
+
+.team__member:last-child {
+  border-bottom: none;
+}
+
+.team__name {
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.team__role {
   color: #475569;
 }

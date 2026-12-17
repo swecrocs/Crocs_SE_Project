@@ -1,7 +1,7 @@
 <app-dialog-header
   titleId="invitations-title"
   title="Invitations"
-  subtitle="Projects other researchers asked you to join."
+  subtitle="Projects you're invited to, and people asking to join yours."
 />
 
 <div class="grid-dialog__body">
@@ -15,36 +15,89 @@
       </button>
     </div>
   } @else {
-    <ul class="invitations">
-      @for (invitation of invitations(); track invitation.id) {
-        <li class="invitation">
-          <h3 class="invitation__title">{{ invitation.project_title }}</h3>
-          <p class="invitation__details">
-            {{ invitation.inviter_name }} invited you as
-            <strong>{{ invitation.role }}</strong>
-          </p>
-          <div class="form__actions">
-            <button
-              type="button"
-              class="btn"
-              [disabled]="answering() === invitation.id"
-              (click)="answer(invitation, 'accept')"
-            >
-              Accept
-            </button>
-            <button
-              type="button"
-              class="btn btn--secondary"
-              [disabled]="answering() === invitation.id"
-              (click)="answer(invitation, 'reject')"
-            >
-              Decline
-            </button>
-          </div>
-        </li>
-      } @empty {
-        <li class="notice">You have no pending invitations.</li>
-      }
-    </ul>
+    @if (requests().length) {
+      <h3 class="invitations__heading">Asking to join your projects</h3>
+      <ul class="invitations">
+        @for (request of requests(); track request.id) {
+          <li class="invitation">
+            <h4 class="invitation__title">{{ request.name || request.email }}</h4>
+            <p class="invitation__details">
+              Wants to join <strong>{{ request.project_title }}</strong> as
+              {{ roleLabel(request.role).toLowerCase() }}
+            </p>
+            @if (request.message) {
+              <p class="invitation__message">{{ request.message }}</p>
+            }
+            <dl class="invitation__facts">
+              @if (request.affiliation) {
+                <div><dt>Affiliation</dt><dd>{{ request.affiliation }}</dd></div>
+              }
+              @if (request.skills) {
+                <div><dt>Skills</dt><dd>{{ request.skills }}</dd></div>
+              }
+              <div>
+                <dt>Email</dt>
+                <dd><a [href]="'mailto:' + request.email">{{ request.email }}</a></dd>
+              </div>
+            </dl>
+            <div class="form__actions">
+              <button
+                type="button"
+                class="btn"
+                [disabled]="answering()"
+                (click)="answerRequest(request, 'accept')"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary"
+                [disabled]="answering()"
+                (click)="answerRequest(request, 'reject')"
+              >
+                Decline
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (invitations().length) {
+      <h3 class="invitations__heading">Invitations for you</h3>
+      <ul class="invitations">
+        @for (invitation of invitations(); track invitation.id) {
+          <li class="invitation">
+            <h4 class="invitation__title">{{ invitation.project_title }}</h4>
+            <p class="invitation__details">
+              {{ invitation.inviter_name }} invited you as
+              <strong>{{ roleLabel(invitation.role).toLowerCase() }}</strong>
+            </p>
+            <div class="form__actions">
+              <button
+                type="button"
+                class="btn"
+                [disabled]="answering()"
+                (click)="answerInvitation(invitation, 'accept')"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary"
+                [disabled]="answering()"
+                (click)="answerInvitation(invitation, 'reject')"
+              >
+                Decline
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (!requests().length && !invitations().length) {
+      <p class="notice">Nothing is waiting for you.</p>
+    }
   }
 </div>

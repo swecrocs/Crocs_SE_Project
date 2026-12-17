@@ -1,11 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { forkJoin } from 'rxjs';
 
 import { apiErrorMessage } from '../core/api-error';
-import { Invitation, ProjectService } from '../services/project.service';
+import {
+  Invitation,
+  JoinRequest,
+  ProjectService,
+  roleLabel,
+} from '../services/project.service';
 import { DialogHeaderComponent } from '../ui/dialog-header.component';
 
+// Invitations to other projects, and requests from others to join the user's own
 @Component({
   selector: 'app-invitations-dialog',
   imports: [DialogHeaderComponent],
@@ -18,11 +25,13 @@ export class InvitationsDialogComponent {
   // closes with the ID of the project that was joined
   private dialogRef = inject(MatDialogRef<InvitationsDialogComponent, number>);
 
+  readonly roleLabel = roleLabel;
   invitations = signal<Invitation[]>([]);
+  requests = signal<JoinRequest[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
-  // the invitation being answered, so it can't be clicked twice
-  answering = signal<number | null>(null);
+  // true while an answer is being sent, so nothing is answered twice
+  answering = signal(false);
 
   constructor() {
     this.load();
@@ -31,9 +40,13 @@ export class InvitationsDialogComponent {
   load() {
     this.loading.set(true);
     this.error.set(null);
-    this.projectService.getInvitations().subscribe({
-      next: (invitations) => {
+    forkJoin([
+      this.projectService.getInvitations(),
+      this.projectService.getJoinRequests(),
+    ]).subscribe({
+      next: ([invitations, requests]) => {
         this.invitations.set(invitations);
+        this.requests.set(requests);
         this.loading.set(false);
       },
       error: (error) => {
@@ -43,13 +56,13 @@ export class InvitationsDialogComponent {
     });
   }
 
-  answer(invitation: Invitation, action: 'accept' | 'reject') {
-    this.answering.set(invitation.id);
+  answerInvitation(invitation: Invitation, action: 'accept' | 'reject') {
+    this.answering.set(true);
     this.projectService
       .respondToInvitation(invitation.project_id, invitation.id, action)
       .subscribe({
         next: () => {
-          this.answering.set(null);
+          this.answering.set(false);
           this.invitations.update((all) =>
             all.filter(({ id }) => id !== invitation.id)
           );
@@ -58,13 +71,31 @@ export class InvitationsDialogComponent {
             this.dialogRef.close(invitation.project_id);
           }
         },
-        error: (error) => {
-          this.answering.set(null);
-          this.snackBar.open(
-            apiErrorMessage(error, "Couldn't answer the invitation."),
-            'Close'
-          );
-        },
+        error: (error) => this.showError(error),
       });
+  }
+
+  answerRequest(request: JoinRequest, action: 'accept' | 'reject') {
+    this.answering.set(true);
+    this.projectService
+      .respondToJoinRequest(request.project_id, request.id, action)
+      .subscribe({
+        next: () => {
+          this.answering.set(false);
+          this.requests.update((all) => all.filter(({ id }) => id !== request.id));
+          if (action === 'accept') {
+            this.snackBar.open(
+              `${request.name || request.email} joined ${request.project_title}.`,
+              'Close'
+            );
+          }
+        },
+        error: (error) => this.showError(error),
+      });
+  }
+
+  private showError(error: unknown) {
+    this.answering.set(false);
+    this.snackBar.open(apiErrorMessage(error, "Couldn't send your answer."), 'Close');
   }
 }

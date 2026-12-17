@@ -42,7 +42,6 @@ cd Crocs_SE_Project
   npm start     # should invoke `ng serve --open` and open http://localhost:4200
   ```
 - After that you should see your app live at http://localhost:4200.
-- The backend's address is set in `src/environments/environment.ts`. Change it there when deploying.
 
 #### 4. Backend Setup
 
@@ -67,11 +66,21 @@ cd Crocs_SE_Project
   | `ALLOWED_ORIGINS` | `http://localhost:4200` | Sites that may call the API, separated by commas       |
   | `PORT`            | `8080`                  | The port the server listens on                         |
   | `DB_PATH`         | `users.db`              | The SQLite database file                               |
+  | `DATABASE_URL`    | not set                 | A Postgres database to use instead of SQLite           |
 
 - Need access to the backend API docs? Visit
   ```
   http://localhost:8080/swagger/index.html#/
   ```
+
+#### 5. Deployment
+
+`netlify.toml` and `render.yaml` set up the frontend on [Netlify](https://netlify.com) and the backend on
+[Render](https://render.com).
+
+- Create a Postgres database and give Render its address as `DATABASE_URL`. Files on Render's free plan are lost on every
+  restart, so SQLite can't be used there.
+- Put the backend's address in `src/environments/environment.production.ts`, and the frontend's in `ALLOWED_ORIGINS`.
 
 ## Team Members and Roles
 

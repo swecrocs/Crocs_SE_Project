@@ -3,15 +3,16 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
 
 import { apiErrorMessage } from '../core/api-error';
-import { retryAfterLogin } from '../core/retry-after-login';
+import { reloadAfterLogin } from '../core/reload-after-login';
 import { SessionService } from '../core/session.service';
 import { CreateProjectDialogComponent } from '../create-project/create-project-dialog.component';
-import { PROJECT_STATUSES, Project, ProjectService } from '../services/project.service';
+import { Project, ProjectService } from '../services/project.service';
 import { gridDialog } from '../ui/dialog';
+import { ProjectCardComponent } from '../ui/project-card.component';
 
 @Component({
   selector: 'app-projects-home',
-  imports: [RouterLink],
+  imports: [ProjectCardComponent, RouterLink],
   templateUrl: './projects-home.component.html',
   styleUrl: './projects-home.component.css',
 })
@@ -27,7 +28,7 @@ export class ProjectsHomeComponent {
 
   constructor() {
     this.load();
-    retryAfterLogin(this.error, () => this.load());
+    reloadAfterLogin(() => !!this.error(), () => this.load());
   }
 
   load() {
@@ -55,9 +56,5 @@ export class ProjectsHomeComponent {
       .subscribe((id) => {
         if (id) this.router.navigate(['/projects', id]);
       });
-  }
-
-  statusLabel(status: string) {
-    return PROJECT_STATUSES.find(({ value }) => value === status)?.label ?? status;
   }
 }

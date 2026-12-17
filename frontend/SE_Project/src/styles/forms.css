@@ -199,6 +199,35 @@ textarea.form__input {
   font-weight: 600;
 }
 
+.status {
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status[data-status='open'] {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.status[data-status='in-progress'] {
+  background: #fef3c7;
+  color: #713f12;
+}
+
+.status[data-status='completed'] {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+  list-style: none;
+}
+
 /* Text and an action centered in an empty area */
 .notice {
   display: flex;
@@ -218,4 +247,11 @@ textarea.form__input {
 
 .notice img {
   width: 110px;
+}
+
+.notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }

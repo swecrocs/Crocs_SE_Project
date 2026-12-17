@@ -1,0 +1,95 @@
+<section class="page">
+  <div class="page__inner">
+    <h1 class="page__title">Explore projects</h1>
+    <p class="page__subtitle">
+      Find research that matches your skills, and ask to join.
+    </p>
+
+    @if (loading()) {
+      <p class="notice" role="status">Loading projects…</p>
+    } @else if (error()) {
+      <div class="notice card explore__notice" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn--secondary" (click)="load()">
+          Try again
+        </button>
+      </div>
+    } @else if (!projects().length) {
+      <div class="notice card explore__notice">
+        <img src="assets/icons/The Grid Icon Outlined.svg" alt="" />
+        <h2>No public projects yet</h2>
+        <p>Make one of your projects public and it will show up here.</p>
+      </div>
+    } @else {
+      <div class="explore__filters" role="search">
+        <input
+          #searchInput
+          type="search"
+          class="form__input explore__search"
+          placeholder="Search by topic, skill or researcher"
+          aria-label="Search projects"
+          [value]="search()"
+          (input)="filter(searchInput.value, status())"
+        />
+        <select
+          #statusSelect
+          class="form__input explore__status"
+          aria-label="Status"
+          (change)="filter(search(), statusSelect.value)"
+        >
+          <option value="" [selected]="!status()">Any status</option>
+          @for (option of statuses; track option.value) {
+            <option [value]="option.value" [selected]="option.value === status()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (skills().length) {
+        <div class="explore__skills" role="group" aria-label="Popular skills">
+          @for (skill of skills(); track skill) {
+            <button
+              type="button"
+              class="explore__skill"
+              [attr.aria-pressed]="isSkillActive(skill)"
+              (click)="filter(isSkillActive(skill) ? '' : skill, status())"
+            >
+              {{ skill }}
+            </button>
+          }
+        </div>
+      }
+
+      <p class="explore__count" role="status">
+        {{ results().length }} {{ results().length === 1 ? 'project' : 'projects' }}
+      </p>
+
+      @if (results().length) {
+        <ul class="card-grid">
+          @for (project of results(); track project.id) {
+            <li>
+              <app-project-card
+                [project]="project"
+                [owner]="project.owner_name ? 'By ' + project.owner_name : ''"
+                [note]="project.owner_id === userId() ? 'Yours' : ''"
+              />
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="notice card">
+          <h2>Nothing matches</h2>
+          <p>Try fewer words or another skill.</p>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            (click)="filter('', '')"
+          >
+            Clear the search
+          </button>
+        </div>
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,54 @@
+.explore__notice {
+  margin-top: 32px;
+}
+
+.explore__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.explore__search {
+  flex: 1 1 280px;
+  width: auto;
+}
+
+.explore__status {
+  flex: 0 1 180px;
+  width: auto;
+}
+
+.explore__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.explore__skill {
+  padding: 7px 14px;
+  border: 1px solid rgba(30, 41, 59, 0.35);
+  border-radius: 18px;
+  background: transparent;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.explore__skill:hover {
+  background: rgba(30, 41, 59, 0.08);
+}
+
+.explore__skill[aria-pressed='true'] {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.explore__count {
+  margin: 28px 0 14px;
+  color: #475569;
+  font-size: 15px;
+}

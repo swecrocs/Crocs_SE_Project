@@ -22,6 +22,15 @@ export const COLLABORATOR_ROLES = [
   { value: 'editor', label: 'Editor' },
 ] as const;
 
+const labelOf = (options: readonly { value: string; label: string }[]) => (value: string) =>
+  options.find((option) => option.value === value)?.label ?? value;
+
+export const statusLabel = labelOf(PROJECT_STATUSES);
+export const roleLabel = labelOf([
+  { value: 'owner', label: 'Owner' },
+  ...COLLABORATOR_ROLES,
+]);
+
 export interface ProjectDetails {
   title: string;
   description: string;
@@ -33,6 +42,27 @@ export interface ProjectDetails {
 export interface Project extends ProjectDetails {
   id: number;
   owner_id: number;
+  // empty when the owner hasn't filled in their profile
+  owner_name: string;
+}
+
+// What a project's own page shows on top of the lists
+export interface ProjectWithTeam extends Project {
+  team: { name: string; role: string }[];
+  membership: 'none' | 'requested' | 'collaborator' | 'owner';
+}
+
+export interface JoinRequest {
+  id: number;
+  project_id: number;
+  project_title: string;
+  name: string;
+  email: string;
+  affiliation: string;
+  skills: string;
+  role: string;
+  message: string;
+  created_at: string;
 }
 
 export interface Invitation {
@@ -51,22 +81,60 @@ export class ProjectService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/projects`;
 
+  getPublicProjects(): Observable<Project[]> {
+    return this.http
+      .get<{ projects: Project[] }>(this.url)
+      .pipe(map((response) => response.projects));
+  }
+
   getUserProjects(): Observable<Project[]> {
     return this.http
       .get<{ projects: Project[] }>(`${this.url}/user`)
       .pipe(map((response) => response.projects));
   }
 
-  getProjectById(id: number): Observable<Project> {
-    return this.http.get<Project>(`${this.url}/${id}`);
+  getProjectById(id: number): Observable<ProjectWithTeam> {
+    return this.http.get<ProjectWithTeam>(`${this.url}/${id}`);
   }
 
   createProject(project: ProjectDetails): Observable<{ id: number }> {
     return this.http.post<{ id: number }>(this.url, project);
   }
 
-  updateProject(id: number, project: ProjectDetails): Observable<Project> {
-    return this.http.put<Project>(`${this.url}/${id}`, project);
+  updateProject(
+    id: number,
+    project: ProjectDetails
+  ): Observable<ProjectWithTeam> {
+    return this.http.put<ProjectWithTeam>(`${this.url}/${id}`, project);
+  }
+
+  requestToJoin(
+    projectId: number,
+    role: string,
+    message: string
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.url}/${projectId}/requests`,
+      { role, message }
+    );
+  }
+
+  // requests from others to join the user's own projects
+  getJoinRequests(): Observable<JoinRequest[]> {
+    return this.http
+      .get<{ requests: JoinRequest[] }>(`${this.url}/requests`)
+      .pipe(map((response) => response.requests));
+  }
+
+  respondToJoinRequest(
+    projectId: number,
+    requestId: number,
+    action: 'accept' | 'reject'
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.url}/${projectId}/requests/${requestId}/${action}`,
+      {}
+    );
   }
 
   getInvitations(): Observable<Invitation[]> {

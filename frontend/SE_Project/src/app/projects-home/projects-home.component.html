@@ -18,32 +18,14 @@
         </button>
       </div>
     } @else if (projects().length) {
-      <ul class="projects__grid">
+      <ul class="card-grid">
         @for (project of projects(); track project.id) {
           <li>
-            <a [routerLink]="['/projects', project.id]" class="project">
-              <span class="project__status" [attr.data-status]="project.status">
-                {{ statusLabel(project.status) }}
-              </span>
-              <h2 class="project__title">{{ project.title }}</h2>
-              <p class="project__description">
-                {{ project.description || 'No description yet.' }}
-              </p>
-              @if (project.required_skills.length) {
-                <span class="project__skills">
-                  @for (skill of project.required_skills.slice(0, 4); track $index) {
-                    <span class="tag">{{ skill }}</span>
-                  }
-                  @if (project.required_skills.length > 4) {
-                    <span class="tag">+{{ project.required_skills.length - 4 }}</span>
-                  }
-                </span>
-              }
-              <span class="project__footer">
-                <span>{{ project.owner_id === userId() ? 'Owner' : 'Collaborator' }}</span>
-                <span>{{ project.visibility === 'public' ? 'Public' : 'Private' }}</span>
-              </span>
-            </a>
+            <app-project-card
+              [project]="project"
+              [owner]="project.owner_id === userId() ? 'Owner' : 'Collaborator'"
+              [note]="project.visibility === 'public' ? 'Public' : 'Private'"
+            />
           </li>
         }
       </ul>
@@ -51,10 +33,13 @@
       <div class="notice card">
         <img src="assets/icons/The Grid Icon Outlined.svg" alt="" />
         <h2>No projects yet</h2>
-        <p>Start one and invite collaborators, or check your invitations.</p>
-        <button type="button" class="btn" (click)="create()">
-          Create your first project
-        </button>
+        <p>Start one and invite collaborators, or find one to join.</p>
+        <div class="notice__actions">
+          <button type="button" class="btn" (click)="create()">
+            Create your first project
+          </button>
+          <a routerLink="/explore" class="btn btn--secondary">Explore projects</a>
+        </div>
       </div>
     }
   </div>

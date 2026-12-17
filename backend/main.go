@@ -45,6 +45,10 @@ func main() {
 	routes.AuthRoutes(router)
 	routes.UsersRoutes(router)
 	routes.ProjectsRoutes(router)
+	// lets the host check that the server is up
+	router.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	})
 	// swagger endpoint
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	// start server

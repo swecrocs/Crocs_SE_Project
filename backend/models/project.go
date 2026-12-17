@@ -10,6 +10,8 @@ import (
 const (
 	VisibilityPublic  = "public"
 	VisibilityPrivate = "private"
+
+	ProjectStatusCompleted = "completed"
 )
 
 type Project struct {

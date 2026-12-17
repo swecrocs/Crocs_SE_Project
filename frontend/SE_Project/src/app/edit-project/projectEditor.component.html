@@ -1,21 +1,27 @@
 <section class="page">
   <div class="page__inner page__inner--narrow">
-    <a routerLink="/projects" class="back">&larr; Your projects</a>
+    @if (isMember()) {
+      <a routerLink="/projects" class="back">&larr; Your projects</a>
+    } @else {
+      <a routerLink="/explore" class="back">&larr; Explore projects</a>
+    }
 
     @if (loading()) {
       <p class="notice" role="status">Loading the project…</p>
     } @else if (error()) {
       <div class="notice card" role="alert">
         <p>{{ error() }}</p>
-        <button type="button" class="btn btn--secondary" (click)="load()">
-          Try again
-        </button>
+        @if (!isLoggedIn()) {
+          <p>If it's a private project, log in to see it.</p>
+          <button type="button" class="btn" (click)="logIn()">Log in</button>
+        } @else {
+          <button type="button" class="btn btn--secondary" (click)="load()">
+            Try again
+          </button>
+        }
       </div>
-    } @else {
+    } @else if (isOwner()) {
       <h1 class="page__title">{{ project()?.title }}</h1>
-      @if (!isOwner()) {
-        <p class="page__subtitle">Only the project's owner can edit these details.</p>
-      }
 
       <form [formGroup]="form" (ngSubmit)="save()" class="form card editor">
         <div class="form__group">
@@ -41,43 +47,31 @@
         <div class="form__group">
           <label for="skills">
             Skills needed
-            @if (isOwner()) {
-              <span class="form__hint">(press Enter after each one)</span>
-            }
+            <span class="form__hint">(press Enter after each one)</span>
           </label>
-          @if (isOwner()) {
-            <mat-chip-grid #skillGrid class="form__input" aria-label="Skills needed">
-              @for (skill of skills(); track skill) {
-                <mat-chip-row (removed)="removeSkill(skill)">
-                  {{ skill }}
-                  <button
-                    type="button"
-                    matChipRemove
-                    [attr.aria-label]="'Remove ' + skill"
-                  >
-                    <mat-icon>cancel</mat-icon>
-                  </button>
-                </mat-chip-row>
-              }
-              <input
-                id="skills"
-                class="editor__skill"
-                [placeholder]="skills().length ? 'Add another' : 'Python'"
-                [matChipInputFor]="skillGrid"
-                [matChipInputSeparatorKeyCodes]="separatorKeys"
-                [matChipInputAddOnBlur]="true"
-                (matChipInputTokenEnd)="addSkill($event)"
-              />
-            </mat-chip-grid>
-          } @else {
-            <p class="editor__skills">
-              @for (skill of skills(); track skill) {
-                <span class="tag">{{ skill }}</span>
-              } @empty {
-                None listed
-              }
-            </p>
-          }
+          <mat-chip-grid #skillGrid class="form__input" aria-label="Skills needed">
+            @for (skill of skills(); track skill) {
+              <mat-chip-row (removed)="removeSkill(skill)">
+                {{ skill }}
+                <button
+                  type="button"
+                  matChipRemove
+                  [attr.aria-label]="'Remove ' + skill"
+                >
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+            <input
+              id="skills"
+              class="editor__skill"
+              [placeholder]="skills().length ? 'Add another' : 'Python'"
+              [matChipInputFor]="skillGrid"
+              [matChipInputSeparatorKeyCodes]="separatorKeys"
+              [matChipInputAddOnBlur]="true"
+              (matChipInputTokenEnd)="addSkill($event)"
+            />
+          </mat-chip-grid>
         </div>
 
         <div class="form__row">
@@ -96,20 +90,79 @@
                 <option [value]="visibility.value">{{ visibility.label }}</option>
               }
             </select>
+            <p class="form__hint">Public projects show up under Explore.</p>
           </div>
         </div>
 
-        @if (isOwner()) {
-          <div class="form__actions">
-            <button type="submit" class="btn" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : 'Save project' }}
-            </button>
-            <button type="button" class="btn btn--secondary" (click)="invite()">
-              Invite a collaborator
-            </button>
-          </div>
-        }
+        <div class="form__actions">
+          <button type="submit" class="btn" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save project' }}
+          </button>
+          <button type="button" class="btn btn--secondary" (click)="invite()">
+            Invite a collaborator
+          </button>
+        </div>
       </form>
+      <div class="card editor">
+        <ng-container [ngTemplateOutlet]="team" />
+      </div>
+    } @else if (project(); as project) {
+      <h1 class="page__title">{{ project.title }}</h1>
+      @if (project.owner_name) {
+        <p class="page__subtitle">By {{ project.owner_name }}</p>
+      }
+
+      <article class="card editor details">
+        <span class="status" [attr.data-status]="project.status">
+          {{ statusLabel(project.status) }}
+        </span>
+
+        <section>
+          <h2 class="details__title">About this project</h2>
+          <p class="details__text">
+            {{ project.description || 'No description yet.' }}
+          </p>
+        </section>
+
+        @if (project.required_skills.length) {
+          <section>
+            <h2 class="details__title">Skills needed</h2>
+            <p class="details__skills">
+              @for (skill of project.required_skills; track $index) {
+                <span class="tag">{{ skill }}</span>
+              }
+            </p>
+          </section>
+        }
+
+        <section>
+          <ng-container [ngTemplateOutlet]="team" />
+        </section>
+
+        @if (project.membership === 'requested') {
+          <p class="details__joined" role="status">
+            You asked to join. The owner will accept or decline your request.
+          </p>
+        } @else if (project.membership === 'collaborator') {
+          <p class="details__joined">You're part of this project.</p>
+        } @else if (project.status === 'completed') {
+          <p class="details__joined">This project is completed.</p>
+        } @else {
+          <button type="button" class="btn" (click)="join()">Ask to join</button>
+        }
+      </article>
     }
   </div>
 </section>
+
+<ng-template #team>
+  <h2 class="details__title">Team</h2>
+  <ul class="team">
+    @for (member of project()?.team; track $index) {
+      <li class="team__member">
+        <span class="team__name">{{ member.name || 'Unnamed researcher' }}</span>
+        <span class="team__role">{{ roleLabel(member.role) }}</span>
+      </li>
+    }
+  </ul>
+</ng-template>

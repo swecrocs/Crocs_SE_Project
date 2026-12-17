@@ -23,6 +23,19 @@ type ProjectRetrievalResponse struct {
 	Visibility     string   `json:"visibility"`
 	Status         string   `json:"status"`
 	OwnerID        uint     `json:"owner_id"`
+	OwnerName      string   `json:"owner_name"`
+}
+
+type TeamMember struct {
+	Name string `json:"name"`
+	Role string `json:"role"`
+}
+
+// ProjectDetailResponse adds who is in the project, and how the user asking is involved in it
+type ProjectDetailResponse struct {
+	ProjectRetrievalResponse
+	Team       []TeamMember `json:"team"`
+	Membership string       `json:"membership" enums:"none,requested,collaborator,owner"`
 }
 
 type ProjectListResponse struct {
@@ -33,7 +46,20 @@ type MessageResponse struct {
 	Message string `json:"message"`
 }
 
-func newProjectResponse(project models.Project) ProjectRetrievalResponse {
+// findNames looks up users' names. Those without one are left out; their emails stay private.
+func findNames(db *gorm.DB, userIDs []uint) (map[uint]string, error) {
+	var profiles []models.UserProfile
+	if err := db.Where("user_id IN ?", userIDs).Find(&profiles).Error; err != nil {
+		return nil, err
+	}
+	names := make(map[uint]string, len(profiles))
+	for _, profile := range profiles {
+		names[profile.UserID] = profile.FullName
+	}
+	return names, nil
+}
+
+func newProjectResponse(project models.Project, ownerName string) ProjectRetrievalResponse {
 	return ProjectRetrievalResponse{
 		ID:             project.ID,
 		Title:          project.Title,
@@ -42,15 +68,50 @@ func newProjectResponse(project models.Project) ProjectRetrievalResponse {
 		Visibility:     project.Visibility,
 		Status:         project.Status,
 		OwnerID:        project.OwnerID,
+		OwnerName:      ownerName,
 	}
 }
 
-func newProjectListResponse(projects []models.Project) ProjectListResponse {
+func newProjectListResponse(db *gorm.DB, projects []models.Project) (ProjectListResponse, error) {
+	ownerIDs := make([]uint, len(projects))
+	for i, project := range projects {
+		ownerIDs[i] = project.OwnerID
+	}
+	names, err := findNames(db, ownerIDs)
+	if err != nil {
+		return ProjectListResponse{}, err
+	}
+
 	response := make([]ProjectRetrievalResponse, len(projects))
 	for i, project := range projects {
-		response[i] = newProjectResponse(project)
+		response[i] = newProjectResponse(project, names[project.OwnerID])
 	}
-	return ProjectListResponse{Projects: response}
+	return ProjectListResponse{Projects: response}, nil
+}
+
+func newProjectDetailResponse(db *gorm.DB, project models.Project, membership string) (ProjectDetailResponse, error) {
+	var collaborators []models.Collaborator
+	if err := db.Where("project_id = ?", project.ID).Order("id").Find(&collaborators).Error; err != nil {
+		return ProjectDetailResponse{}, err
+	}
+	userIDs := []uint{project.OwnerID}
+	for _, collaborator := range collaborators {
+		userIDs = append(userIDs, collaborator.UserID)
+	}
+	names, err := findNames(db, userIDs)
+	if err != nil {
+		return ProjectDetailResponse{}, err
+	}
+
+	team := make([]TeamMember, len(collaborators))
+	for i, collaborator := range collaborators {
+		team[i] = TeamMember{Name: names[collaborator.UserID], Role: collaborator.Role}
+	}
+	return ProjectDetailResponse{
+		ProjectRetrievalResponse: newProjectResponse(project, names[project.OwnerID]),
+		Team:                     team,
+		Membership:               membership,
+	}, nil
 }
 
 // apiError is an error that is safe to show to the user, with its HTTP status
@@ -97,7 +158,7 @@ func isCollaborator(db *gorm.DB, projectID, userID uint) (bool, error) {
 // @Accept       json
 // @Produce      json
 // @Param        id path int true "Project ID"
-// @Success      200 {object} ProjectRetrievalResponse
+// @Success      200 {object} ProjectDetailResponse
 // @Failure      400 {object} ErrorResponse
 // @Failure      404 {object} ErrorResponse
 // @Failure      500 {object} ErrorResponse
@@ -116,25 +177,40 @@ func RetrieveProject(c *gin.Context) {
 	}
 
 	// Private projects look missing to everyone but their members
-	userID := utils.InferUserID(c)
-	if project.Visibility != models.VisibilityPublic && project.OwnerID != userID {
-		member, err := isCollaborator(database.DB, project.ID, userID)
-		if err != nil {
-			respondWithError(c, err, "Failed to fetch project")
-			return
-		}
-		if !member {
-			c.JSON(http.StatusNotFound, ErrorResponse{Error: "Project not found"})
-			return
-		}
+	membership, err := findMembership(database.DB, project, utils.InferUserID(c))
+	if err != nil {
+		respondWithError(c, err, "Failed to fetch project")
+		return
+	}
+	isMember := membership == membershipOwner || membership == membershipCollaborator
+	if project.Visibility != models.VisibilityPublic && !isMember {
+		c.JSON(http.StatusNotFound, ErrorResponse{Error: "Project not found"})
+		return
 	}
 
-	c.JSON(http.StatusOK, newProjectResponse(project))
+	response, err := newProjectDetailResponse(database.DB, project, membership)
+	if err != nil {
+		respondWithError(c, err, "Failed to fetch project")
+		return
+	}
+	c.JSON(http.StatusOK, response)
+}
+
+// Keeps the public list to a size a browser can search through
+const maxListedProjects = 500
+
+func respondWithProjects(c *gin.Context, projects []models.Project) {
+	response, err := newProjectListResponse(database.DB, projects)
+	if err != nil {
+		respondWithError(c, err, "Failed to fetch projects")
+		return
+	}
+	c.JSON(http.StatusOK, response)
 }
 
 // ListProjects godoc
 // @Summary      List public research projects
-// @Description  Retrieves a list of all public research projects
+// @Description  Retrieves the public research projects, most recently updated first
 // @Tags         Projects
 // @Accept       json
 // @Produce      json
@@ -144,13 +220,17 @@ func RetrieveProject(c *gin.Context) {
 func ListProjects(c *gin.Context) {
 	var projects []models.Project
 
-	err := database.DB.Where("visibility = ?", models.VisibilityPublic).Find(&projects).Error
+	err := database.DB.
+		Where("visibility = ?", models.VisibilityPublic).
+		Order("updated_at DESC").
+		Limit(maxListedProjects).
+		Find(&projects).Error
 	if err != nil {
 		respondWithError(c, err, "Failed to fetch projects")
 		return
 	}
 
-	c.JSON(http.StatusOK, newProjectListResponse(projects))
+	respondWithProjects(c, projects)
 }
 
 // ProjectRequest holds the fields for both creating and updating a project
@@ -237,7 +317,7 @@ func CreateProject(c *gin.Context) {
 // @Security     BearerAuth
 // @Param        id path int true "Project ID"
 // @Param        request body ProjectRequest true "Project attributes"
-// @Success      200 {object} ProjectRetrievalResponse
+// @Success      200 {object} ProjectDetailResponse
 // @Failure      400 {object} ErrorResponse
 // @Failure      401 {object} ErrorResponse
 // @Failure      403 {object} ErrorResponse
@@ -275,7 +355,12 @@ func UpdateProject(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, newProjectResponse(project))
+	response, err := newProjectDetailResponse(database.DB, project, membershipOwner)
+	if err != nil {
+		respondWithError(c, err, "Failed to fetch project")
+		return
+	}
+	c.JSON(http.StatusOK, response)
 }
 
 type CollabInvitationRequest struct {
@@ -458,13 +543,8 @@ func RespondToProjectInvitation(c *gin.Context) {
 		return
 	}
 
-	var newStatus models.InvitationStatus
-	switch c.Param("action") {
-	case "accept":
-		newStatus = models.InvitationStatusAccepted
-	case "reject":
-		newStatus = models.InvitationStatusRejected
-	default:
+	newStatus, ok := parseAnswer(c.Param("action"))
+	if !ok {
 		c.JSON(http.StatusBadRequest, ErrorResponse{Error: "Invalid action"})
 		return
 	}
@@ -508,11 +588,7 @@ func RespondToProjectInvitation(c *gin.Context) {
 		if newStatus == models.InvitationStatusRejected {
 			return nil
 		}
-		return tx.Create(&models.Collaborator{
-			ProjectID: projectID,
-			UserID:    userID,
-			Role:      string(invitation.Role),
-		}).Error
+		return addCollaborator(tx, projectID, userID, invitation.Role)
 	})
 	if err != nil {
 		respondWithError(c, err, "Failed to answer invitation")
@@ -549,5 +625,5 @@ func ListUserProjects(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, newProjectListResponse(projects))
+	respondWithProjects(c, projects)
 }

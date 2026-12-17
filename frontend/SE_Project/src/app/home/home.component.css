@@ -185,6 +185,17 @@
   max-width: 400px;
 }
 
+.projects__cta {
+  margin-top: 24px;
+  border-color: #e1d9c9;
+  background: #e1d9c9;
+  color: #1e293b;
+}
+
+.projects__cta:hover:not(:disabled) {
+  background: #f4f0e8;
+}
+
 /* Tiles in two staggered columns */
 .projects__symbols {
   --tile: clamp(96px, 13vw, 160px);

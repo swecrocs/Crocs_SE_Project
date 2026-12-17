@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { AuthDialogOptions, AuthDialogService } from '../auth/auth-dialog.service';
 import { SessionService } from '../core/session.service';
+import { ProjectService } from '../services/project.service';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -14,7 +15,15 @@ describe('HeaderComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: ProjectService,
+          useValue: { getInvitations: () => of([{}]), getJoinRequests: () => of([{}, {}]) },
+        },
+      ],
+    });
     fixture = TestBed.createComponent(HeaderComponent);
     session = TestBed.inject(SessionService);
     fixture.detectChanges();
@@ -28,6 +37,8 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
     expect(text()).not.toContain('Sign up');
     expect(fixture.nativeElement.querySelector('.header__profile')).toBeTruthy();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.header__badge').textContent).toContain('3');
   });
 
   it('should ask for a login before invitations, then open them', () => {

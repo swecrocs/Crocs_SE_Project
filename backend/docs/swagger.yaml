@@ -51,6 +51,50 @@ definitions:
           $ref: '#/definitions/controllers.InvitationDetail'
         type: array
     type: object
+  controllers.JoinProjectRequest:
+    properties:
+      message:
+        maxLength: 1000
+        type: string
+      role:
+        enum:
+        - programmer
+        - editor
+        - researcher
+        type: string
+    required:
+    - role
+    type: object
+  controllers.JoinRequestDetail:
+    properties:
+      affiliation:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      message:
+        type: string
+      name:
+        type: string
+      project_id:
+        type: integer
+      project_title:
+        type: string
+      role:
+        type: string
+      skills:
+        type: string
+    type: object
+  controllers.JoinRequestListResponse:
+    properties:
+      requests:
+        items:
+          $ref: '#/definitions/controllers.JoinRequestDetail'
+        type: array
+    type: object
   controllers.MessageResponse:
     properties:
       message:
@@ -111,6 +155,38 @@ definitions:
         example: Project successfully created
         type: string
     type: object
+  controllers.ProjectDetailResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      membership:
+        enum:
+        - none
+        - requested
+        - collaborator
+        - owner
+        type: string
+      owner_id:
+        type: integer
+      owner_name:
+        type: string
+      required_skills:
+        items:
+          type: string
+        type: array
+      status:
+        type: string
+      team:
+        items:
+          $ref: '#/definitions/controllers.TeamMember'
+        type: array
+      title:
+        type: string
+      visibility:
+        type: string
+    type: object
   controllers.ProjectListResponse:
     properties:
       projects:
@@ -153,6 +229,8 @@ definitions:
         type: integer
       owner_id:
         type: integer
+      owner_name:
+        type: string
       required_skills:
         items:
           type: string
@@ -162,6 +240,13 @@ definitions:
       title:
         type: string
       visibility:
+        type: string
+    type: object
+  controllers.TeamMember:
+    properties:
+      name:
+        type: string
+      role:
         type: string
     type: object
   controllers.UserLoginRequest:
@@ -284,7 +369,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Retrieves a list of all public research projects
+      description: Retrieves the public research projects, most recently updated first
       produces:
       - application/json
       responses:
@@ -348,7 +433,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/controllers.ProjectRetrievalResponse'
+            $ref: '#/definitions/controllers.ProjectDetailResponse'
         "400":
           description: Bad Request
           schema:
@@ -386,7 +471,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/controllers.ProjectRetrievalResponse'
+            $ref: '#/definitions/controllers.ProjectDetailResponse'
         "400":
           description: Bad Request
           schema:
@@ -518,6 +603,112 @@ paths:
       summary: Accept or reject a project invitation
       tags:
       - Projects
+  /projects/{id}/requests:
+    post:
+      consumes:
+      - application/json
+      description: Asks the owner of a public project to add the authenticated user
+        as a collaborator
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Role and message
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.JoinProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/controllers.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ask to join a project
+      tags:
+      - Projects
+  /projects/{id}/requests/{requestId}/{action}:
+    post:
+      description: Allows a project's owner to accept or reject a request to join
+        it
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Request ID
+        in: path
+        name: requestId
+        required: true
+        type: integer
+      - description: Action (accept/reject)
+        in: path
+        name: action
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Accept or reject a request to join a project
+      tags:
+      - Projects
   /projects/invitations:
     get:
       consumes:
@@ -541,6 +732,30 @@ paths:
       security:
       - BearerAuth: []
       summary: List pending invitations for the authenticated user
+      tags:
+      - Projects
+  /projects/requests:
+    get:
+      description: Retrieves the pending requests for every project the authenticated
+        user owns
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.JoinRequestListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List pending requests to join the authenticated user's projects
       tags:
       - Projects
   /projects/user:

@@ -3,7 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { apiErrorMessage } from '../core/api-error';
-import { retryAfterLogin } from '../core/retry-after-login';
+import { reloadAfterLogin } from '../core/reload-after-login';
 import { SessionService } from '../core/session.service';
 import { ProfileService } from '../services/profile.service';
 
@@ -38,7 +38,7 @@ export class ProfileComponent {
 
   constructor() {
     this.load();
-    retryAfterLogin(this.error, () => this.load());
+    reloadAfterLogin(() => !!this.error(), () => this.load());
   }
 
   load() {

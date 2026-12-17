@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { AuthDialogService } from '../auth/auth-dialog.service';
 import { SessionService } from '../core/session.service';
@@ -10,6 +10,7 @@ describe('HomeComponent', () => {
   afterEach(() => sessionStorage.clear());
 
   it('should lead "Get Started" to sign-up, or to projects when logged in', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const open = vi.spyOn(TestBed.inject(AuthDialogService), 'open').mockReturnValue(undefined);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(HomeComponent);

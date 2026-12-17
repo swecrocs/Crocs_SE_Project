@@ -23,6 +23,12 @@ export const routes: Routes = [
       import('./about-page/about-page.component').then((m) => m.AboutPageComponent),
   },
   {
+    path: 'explore',
+    title: 'Explore projects - The Grid',
+    loadComponent: () =>
+      import('./explore/explore.component').then((m) => m.ExploreComponent),
+  },
+  {
     path: 'projects',
     title: 'Your projects - The Grid',
     canActivate: [authGuard('Log in or sign up first to see your projects.')],
@@ -30,9 +36,9 @@ export const routes: Routes = [
       import('./projects-home/projects-home.component').then((m) => m.ProjectsHomeComponent),
   },
   {
+    // open to everyone, since public projects can be viewed without logging in
     path: 'projects/:id',
     title: 'Project - The Grid',
-    canActivate: [authGuard('Log in or sign up first to open this project.')],
     loadComponent: () =>
       import('./edit-project/projectEditor.component').then((m) => m.ProjectEditorComponent),
   },
