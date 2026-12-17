@@ -1,0 +1,10 @@
+[build]
+  base    = "frontend/SE_Project"
+  command = "npm run build"
+  publish = "dist/se-project/browser"
+
+# the app handles its own addresses, so every one of them gets the same page
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

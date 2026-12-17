@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: researchcolab-backend
+    runtime: go
+    rootDir: backend
+    buildCommand: go build -o app .
+    startCommand: ./app
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GIN_MODE
+        value: release
+      - key: JWT_SECRET
+        generateValue: true
+      # Asked for when the service is created. Use a Postgres database that doesn't expire,
+      # since Render's own free ones are deleted after a month.
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://researchcolab.netlify.app
