@@ -168,8 +168,11 @@
   text-align: left;
 }
 
-.projects__intro {
-  margin-bottom: 40px;
+.projects__container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
 }
 
 .projects__title {
@@ -193,11 +196,44 @@
   max-width: 400px;
 }
 
-.projects__cards {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 250px;
+/* Tiles in two staggered columns */
+.projects__symbols {
+  --tile: clamp(96px, 13vw, 160px);
+  display: grid;
+  grid-template-columns: repeat(2, var(--tile));
+  gap: 16px;
+  padding: 0 4vw 40px 0;
+}
+
+.projects__symbol {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background-color: #e1d9c9;
+}
+
+.projects__symbol:nth-child(even) {
+  transform: translateY(40px);
+}
+
+.projects__symbol:nth-child(2),
+.projects__symbol:nth-child(3) {
+  background-color: #555d67;
+}
+
+.projects__symbol img {
+  position: absolute;
+  inset: 25%;
+  width: 50%;
+  height: 50%;
+  object-fit: contain;
+  filter: invert(10%) sepia(12%) saturate(2000%) hue-rotate(180deg)
+    brightness(90%) contrast(90%); /* navy, like the How It Works icons */
+}
+
+.projects__symbol:nth-child(2) img,
+.projects__symbol:nth-child(3) img {
+  filter: invert(1);
 }
 
 /* COLLABORATION SECTION */
@@ -291,5 +327,27 @@
 @media (max-width: 768px) {
   .collaboration__container {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: one row of tiles under the text */
+@media (max-width: 640px) {
+  .projects__container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .projects__symbols {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 0 0 30px;
+  }
+
+  .projects__symbol {
+    border-radius: 18px;
+  }
+
+  .projects__symbol:nth-child(even) {
+    transform: none;
   }
 }
